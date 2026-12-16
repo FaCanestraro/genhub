@@ -20,6 +20,9 @@ $config = [
 
     'default' => env('LOG_CHANNEL', 'stack'),
 
+    // audit_logs guarda prompts e ações dos usuários (LGPD): apagados após N dias via model:prune.
+    'audit_retention_days' => (int) env('AUDIT_LOG_RETENTION_DAYS', 365),
+
     /*
     |--------------------------------------------------------------------------
     | Deprecations Log Channel

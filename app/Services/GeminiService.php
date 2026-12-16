@@ -266,7 +266,7 @@ class GeminiService implements VideoClipRenderer
 
             $segments = $json['segments'] ?? null;
             if (!is_array($segments)) {
-                Log::info("planVideoSegments [{$source}]: modelo decidiu plano único (segments não é array).", ['raw' => substr($text, 0, 500)]);
+                Log::info("planVideoSegments [{$source}]: modelo decidiu plano único (segments não é array).");
                 return null;
             }
 
@@ -297,7 +297,7 @@ class GeminiService implements VideoClipRenderer
 
             return $segments;
         } catch (\Throwable $e) {
-            Log::warning('GeminiService::planVideoSegments falhou, seguindo com plano único.', ['error' => $e->getMessage()]);
+            Log::warning('GeminiService::planVideoSegments falhou, seguindo com plano único.', ['error' => \App\Jobs\ProcessGeneration::redactSecrets($e->getMessage())]);
             return null;
         }
     }
