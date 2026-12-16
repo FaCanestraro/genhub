@@ -592,35 +592,24 @@ class GeminiService implements VideoClipRenderer
     private function resolveReferenceImage(Collection $products): ?array
     {
         $imageUrl = $products->first(fn ($p) => !empty($p->images))?->images[0] ?? null;
-        if (!$imageUrl) {
-            return null;
-        }
 
-        try {
-            $response = Http::timeout(15)->get($imageUrl);
-            if (!$response->successful()) {
-                return null;
-            }
-
-            $mimeType = explode(';', $response->header('Content-Type') ?: 'image/jpeg')[0];
-
-            return [
-                'mimeType' => $mimeType,
-                'bytes' => $response->body(),
-            ];
-        } catch (\Throwable) {
-            return null;
-        }
+        return $imageUrl ? $this->downloadReferenceImageBytes($imageUrl) : null;
     }
 
     /**
-     * Variante de resolveReferenceImage() que já recebe a URL da imagem (usada pelo
-     * renderVideoClip do storyboard, que não tem a Collection de produtos disponível).
+     * Baixa a foto de referência. Só aceita o host do bucket R2 e não segue redirects: a URL
+     * vem de products.images, então sem essa trava o servidor buscaria qualquer endereço
+     * (SSRF em rede interna / metadados da nuvem).
      */
     private function downloadReferenceImageBytes(string $url): ?array
     {
+        $r2Host = parse_url((string) config('filesystems.disks.r2.url'), PHP_URL_HOST);
+        if (!$r2Host || parse_url($url, PHP_URL_HOST) !== $r2Host) {
+            return null;
+        }
+
         try {
-            $response = Http::timeout(15)->get($url);
+            $response = Http::withOptions(['allow_redirects' => false])->timeout(15)->get($url);
             if (!$response->successful()) {
                 return null;
             }

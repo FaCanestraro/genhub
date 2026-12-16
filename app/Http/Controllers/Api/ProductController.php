@@ -43,7 +43,6 @@ class ProductController extends Controller implements HasMiddleware
             'price' => 'nullable|numeric|min:0',
             'price_discount' => 'nullable|numeric|min:0',
             'url' => 'nullable|url',
-            'images' => 'nullable|array',
             'attributes' => 'nullable|array',
         ]);
 
@@ -76,7 +75,6 @@ class ProductController extends Controller implements HasMiddleware
             'price' => 'nullable|numeric|min:0',
             'price_discount' => 'nullable|numeric|min:0',
             'url' => 'nullable|url',
-            'images' => 'nullable|array',
             'attributes' => 'nullable|array',
             'active' => 'boolean',
         ]);
@@ -112,8 +110,12 @@ class ProductController extends Controller implements HasMiddleware
         $path = $request->file('image')->store("products/{$product->id}", 'r2');
 
         $oldImages = json_decode($product->getRawOriginal('images'), true) ?? [];
+        // Só apaga o que está na pasta deste produto: images já pode ter valores antigos
+        // forjados apontando para arquivos de outras empresas/templates.
         foreach ($oldImages as $oldPath) {
-            Storage::disk('r2')->delete($oldPath);
+            if (is_string($oldPath) && str_starts_with($oldPath, "products/{$product->id}/")) {
+                Storage::disk('r2')->delete($oldPath);
+            }
         }
 
         $product->update(['images' => [$path]]);
