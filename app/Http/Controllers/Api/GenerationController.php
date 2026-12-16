@@ -73,7 +73,8 @@ class GenerationController extends Controller implements HasMiddleware
             'prompt'       => 'nullable|string|max:2000',
             'resolution'   => ['nullable', 'string', 'regex:/^\d+x\d+$/'],
             'quantity'     => 'nullable|integer|min:1|max:10',
-            'product_ids'  => 'nullable|array',
+            'product_ids'  => 'nullable|array|max:50',
+            'product_ids.*'=> 'integer',
             'session_id'   => 'nullable|string|max:36',
         ]);
 

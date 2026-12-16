@@ -35,4 +35,7 @@ return [
         ],
     ],
 
+    // CA bundle para o cliente HTTP quando o php.ini não aponta um (comum no PHP do Windows).
+    'http_ca_bundle' => env('HTTP_CA_BUNDLE'),
+
 ];

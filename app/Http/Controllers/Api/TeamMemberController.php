@@ -18,17 +18,18 @@ class TeamMemberController extends Controller
 
         $members = CompanyUser::where('company_id', $request->company()->id)
             ->where('is_owner', false)
-            ->with(['user:id,name,email,phone', 'role:id,name'])
+            ->with(['user:id,name,email', 'role:id,name'])
             ->get()
             ->map(fn (CompanyUser $m) => [
                 'id' => $m->user->id,
-                'name' => $m->user->name,
+                // Convite pendente: o dono só vê o e-mail que ele mesmo digitou.
+                'name' => $m->is_pending ? null : $m->user->name,
+                'pending' => $m->is_pending,
                 'email' => $m->user->email,
-                'phone' => $m->user->phone,
                 'role_id' => $m->role_id,
                 'role' => $m->role,
             ])
-            ->sortBy('name')
+            ->sortBy(fn ($m) => $m['name'] ?? $m['email'])
             ->values();
 
         return response()->json($members);
@@ -72,30 +73,34 @@ class TeamMemberController extends Controller
         abort_if(
             CompanyUser::where('company_id', $company->id)->where('user_id', $member->id)->exists(),
             422,
-            'Esse usuário já faz parte da equipe desta empresa.'
+            'Esse usuário já faz parte da equipe desta empresa (ou já tem um convite pendente).'
         );
 
-        if (!$member->is_client) {
-            $member->update(['is_client' => true]);
-        }
-
+        // Conta que já existia vira convite pendente: só entra na empresa quando aceitar
+        // (POST /auth/invitations/{company}/accept). Conta criada aqui pelo dono já entra ativa.
         $membership = CompanyUser::create([
             'company_id' => $company->id,
             'user_id' => $member->id,
             'role_id' => $data['role_id'],
             'is_owner' => false,
+            'is_pending' => (bool) $existingUser,
         ]);
 
-        AuditLogger::log('settings', 'team_member.created', "Membro da equipe \"{$member->name}\" adicionado", [
+        // Conta existente: registra só o e-mail digitado, nada do perfil da pessoa.
+        AuditLogger::log('settings', $existingUser ? 'team_member.invited' : 'team_member.created', $existingUser
+            ? "Convite enviado para \"{$data['email']}\""
+            : "Membro da equipe \"{$member->name}\" adicionado", [
             'subject' => $member,
-            'input' => ['name' => $member->name, 'email' => $member->email, 'role_id' => $data['role_id']],
+            'input' => ['email' => $data['email'], 'role_id' => $data['role_id']] + ($existingUser ? [] : ['name' => $member->name]),
         ]);
 
+        // Nada da conta de um usuário pré-existente volta aqui (nome/telefone): senão o
+        // convite vira consulta de dados pessoais por e-mail.
         return response()->json([
             'id' => $member->id,
-            'name' => $member->name,
-            'email' => $member->email,
-            'phone' => $member->phone,
+            'name' => $existingUser ? null : $member->name,
+            'email' => $data['email'],
+            'pending' => $membership->is_pending,
             'role_id' => $membership->role_id,
             'role' => $membership->load('role')->role,
         ], 201);
@@ -132,7 +137,6 @@ class TeamMemberController extends Controller
             'id' => $team_member->id,
             'name' => $team_member->name,
             'email' => $team_member->email,
-            'phone' => $team_member->phone,
             'role_id' => $membership->role_id,
             'role' => $membership->load('role')->role,
         ]);

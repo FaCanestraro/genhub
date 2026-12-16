@@ -8,70 +8,59 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Baixa um arquivo gerado como anexo (evita CORS no navegador). Só serve o que é nosso:
+ * arquivos do bucket R2 ou de storage/app/public — nunca uma URL arbitrária, senão vira
+ * SSRF (rede interna/metadados da nuvem) e leitura de arquivos do servidor (.env, logs).
+ */
 class ProxyDownloadController
 {
     public function download(Request $request): BinaryFileResponse|StreamedResponse
     {
-        $request->validate(['url' => 'required|url']);
+        $url  = $request->validate(['url' => 'required|url:http,https|max:2048'])['url'];
+        $host = parse_url($url, PHP_URL_HOST);
 
-        $url = $request->query('url');
-
-        // Arquivo local: serve direto do disco, evita deadlock com o servidor single-thread
-        if ($this->isLocalUrl($url)) {
+        if ($host && $host === $this->hostOf(config('app.url'))) {
             return $this->serveLocalFile($url);
         }
 
-        // Arquivo remoto: faz proxy via stream
+        abort_unless($host && $host === $this->hostOf(config('filesystems.disks.r2.url')), 422, 'URL não permitida.');
+
         return $this->streamRemoteFile($url);
     }
 
-    private function isLocalUrl(string $url): bool
+    private function hostOf(?string $url): ?string
     {
-        $appUrl = rtrim(config('app.url'), '/');
-        $host   = parse_url($url, PHP_URL_HOST);
-
-        return str_starts_with($url, $appUrl)
-            || in_array($host, ['localhost', '127.0.0.1', '::1']);
+        return $url ? parse_url($url, PHP_URL_HOST) : null;
     }
 
     private function serveLocalFile(string $url): BinaryFileResponse
     {
-        $path      = parse_url($url, PHP_URL_PATH); // /storage/generations/file.png
-        $localPath = public_path(ltrim($path, '/'));
+        // realpath resolve "../" e o symlink public/storage; o resultado tem que cair dentro
+        // de storage/app/public, ou é tentativa de path traversal.
+        $base = realpath(storage_path('app/public'));
+        $real = realpath(public_path(ltrim(rawurldecode(parse_url($url, PHP_URL_PATH) ?? ''), '/')));
 
-        abort_if(!file_exists($localPath), 404, 'Arquivo não encontrado.');
+        abort_unless($base && $real && is_file($real) && str_starts_with($real, $base . DIRECTORY_SEPARATOR), 404, 'Arquivo não encontrado.');
 
-        return response()->download($localPath);
+        return response()->download($real);
     }
 
     private function streamRemoteFile(string $url): StreamedResponse
     {
-        // Tenta HEAD para pegar o Content-Type sem baixar o corpo
-        try {
-            $head        = Http::timeout(10)->head($url);
-            $contentType = $head->header('Content-Type') ?? 'application/octet-stream';
-        } catch (\Throwable) {
-            $contentType = 'application/octet-stream';
-        }
+        $response = Http::withOptions(['stream' => true, 'allow_redirects' => false])->timeout(60)->get($url);
+        abort_unless($response->successful(), 404, 'Arquivo não encontrado.');
 
-        $mimeBase = explode(';', $contentType)[0];
-        $ext      = $this->extensionFromMime($mimeBase);
-        $filename = 'creatiq-' . now()->format('YmdHis') . '.' . $ext;
+        $mimeBase = explode(';', $response->header('Content-Type') ?: 'application/octet-stream')[0];
+        $filename = 'creatiq-' . now()->format('YmdHis') . '.' . $this->extensionFromMime($mimeBase);
+        $body     = $response->toPsrResponse()->getBody();
 
-        return response()->stream(function () use ($url) {
+        return response()->stream(function () use ($body) {
             set_time_limit(0);
-
-            $stream = fopen($url, 'rb');
-            if ($stream === false) {
-                return;
-            }
-
-            while (!feof($stream)) {
-                echo fread($stream, 65536);
+            while (!$body->eof()) {
+                echo $body->read(65536);
                 flush();
             }
-
-            fclose($stream);
         }, 200, [
             'Content-Type'        => $mimeBase,
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
@@ -91,7 +80,7 @@ class ProxyDownloadController
             'video/mp4'       => 'mp4',
             'video/webm'      => 'webm',
             'video/quicktime' => 'mov',
-            default           => Str::after($mime, '/') ?: 'bin',
+            default           => preg_replace('/[^a-z0-9]/', '', Str::after($mime, '/')) ?: 'bin',
         };
     }
 }

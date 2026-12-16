@@ -7,6 +7,7 @@ use App\Http\Middleware\CheckPermission;
 use App\Models\Lead;
 use App\Models\LeadActivity;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
@@ -67,7 +68,7 @@ class LeadController extends Controller implements HasMiddleware
             'local'       => 'nullable|string|max:255',
             'responsavel' => 'nullable|string|max:255',
             'notas'       => 'nullable|string',
-            'campaign_id' => 'nullable|exists:campaigns,id',
+            'campaign_id' => ['nullable', Rule::exists('campaigns', 'id')->where('company_id', $request->company()->id)],
         ]);
 
         $lead = Lead::create(['company_id' => $request->company()->id] + $data);
@@ -96,7 +97,7 @@ class LeadController extends Controller implements HasMiddleware
             'local'       => 'nullable|string|max:255',
             'responsavel' => 'nullable|string|max:255',
             'notas'       => 'nullable|string',
-            'campaign_id' => 'nullable|exists:campaigns,id',
+            'campaign_id' => ['nullable', Rule::exists('campaigns', 'id')->where('company_id', $request->company()->id)],
         ]);
 
         $oldStatus = $lead->status;

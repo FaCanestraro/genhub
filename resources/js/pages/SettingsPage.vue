@@ -253,15 +253,15 @@
                     <EmptyState v-else-if="!members.length" :icon="Users" title="Só você por aqui" text="Adicione pessoas da equipe para colaborar nas campanhas e criações." />
                     <ul v-else class="flex flex-col gap-1.5">
                         <li v-for="member in members" :key="member.id" class="list-row flex items-center gap-3 px-3 py-2.5 rounded-xl">
-                            <span class="avatar">{{ initials(member.name) }}</span>
+                            <span class="avatar">{{ initials(member.name ?? member.email) }}</span>
                             <div class="min-w-0 flex-1">
-                                <p class="text-sm text-white truncate">{{ member.name }}</p>
+                                <p class="text-sm text-white truncate">{{ member.name ?? member.email }} <span v-if="member.pending" class="role-badge ml-1">Convite pendente</span></p>
                                 <p class="text-xs truncate" style="color: var(--text-muted)">{{ member.email }}</p>
                             </div>
                             <span class="role-badge hidden sm:inline-flex">{{ member.role?.name ?? 'Sem perfil' }}</span>
                             <div class="flex items-center flex-shrink-0">
-                                <button type="button" @click="openMemberModal(member)" class="icon-btn !w-8 !h-8" :aria-label="`Alterar perfil de ${member.name}`"><Pencil class="w-3.5 h-3.5" /></button>
-                                <button type="button" @click="deleteMember(member)" class="icon-btn !w-8 !h-8 hover:!text-red-400" :aria-label="`Remover ${member.name} da equipe`"><Trash2 class="w-3.5 h-3.5" /></button>
+                                <button type="button" @click="openMemberModal(member)" class="icon-btn !w-8 !h-8" :aria-label="`Alterar perfil de ${member.name ?? member.email}`"><Pencil class="w-3.5 h-3.5" /></button>
+                                <button type="button" @click="deleteMember(member)" class="icon-btn !w-8 !h-8 hover:!text-red-400" :aria-label="`Remover ${member.name ?? member.email} da equipe`"><Trash2 class="w-3.5 h-3.5" /></button>
                             </div>
                         </li>
                     </ul>
@@ -811,7 +811,7 @@ async function saveMember() {
 }
 
 async function deleteMember(member) {
-    if (!confirm(`Remover "${member.name}" da equipe?`)) return
+    if (!confirm(`${member.pending ? "Cancelar o convite de" : "Remover"} "${member.name ?? member.email}"${member.pending ? "" : " da equipe"}?`)) return
     try {
         await api.delete(`/team-members/${member.id}`)
         await loadMembers()

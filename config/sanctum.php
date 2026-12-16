@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Token vazado não vale para sempre (minutos; padrão 7 dias). Limpeza: sanctum:prune-expired agendado.
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 60 * 24 * 7) ?: null,
 
     /*
     |--------------------------------------------------------------------------

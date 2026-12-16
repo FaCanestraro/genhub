@@ -22,7 +22,8 @@ class Product extends Model
 
     public function getImagesAttribute($value): array
     {
-        $paths = json_decode($value, true) ?? [];
+        // json_decode(null) deixa "Syntax error" em json_last_error() e o JsonResponse vira 500.
+        $paths = $value ? (json_decode($value, true) ?? []) : [];
         return array_map(fn($path) => str_starts_with($path, 'http')
             ? $path
             : Storage::disk('r2')->url($path), $paths);

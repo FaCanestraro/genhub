@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\CheckPermission;
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
@@ -57,7 +58,7 @@ class TaskController extends Controller implements HasMiddleware
         $data = $request->validate([
             'titulo'      => 'required|string|max:255',
             'descricao'   => 'nullable|string',
-            'lead_id'     => 'nullable|exists:leads,id',
+            'lead_id'     => ['nullable', Rule::exists('leads', 'id')->where('company_id', $request->company()->id)],
             'responsavel' => 'nullable|string|max:255',
             'prazo'       => 'nullable|date',
         ]);
@@ -74,7 +75,7 @@ class TaskController extends Controller implements HasMiddleware
         $data = $request->validate([
             'titulo'      => 'sometimes|string|max:255',
             'descricao'   => 'nullable|string',
-            'lead_id'     => 'nullable|exists:leads,id',
+            'lead_id'     => ['nullable', Rule::exists('leads', 'id')->where('company_id', $request->company()->id)],
             'responsavel' => 'nullable|string|max:255',
             'prazo'       => 'nullable|date',
             'concluida'   => 'boolean',

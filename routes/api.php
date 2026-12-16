@@ -25,12 +25,15 @@ use App\Http\Middleware\ResolveCurrentCompany;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']);
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:3,60');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::get('companies', [AuthController::class, 'companies']);
+        Route::get('invitations', [AuthController::class, 'invitations']);
+        Route::post('invitations/{companyId}/accept', [AuthController::class, 'acceptInvitation'])->whereNumber('companyId');
+        Route::delete('invitations/{companyId}', [AuthController::class, 'declineInvitation'])->whereNumber('companyId');
         Route::put('profile', [AuthController::class, 'updateProfile']);
         Route::put('password', [AuthController::class, 'changePassword']);
         Route::post('logout', [AuthController::class, 'logout']);
@@ -52,8 +55,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('actions', [ActionController::class, 'allActions']);
         Route::apiResource('campaigns.actions', ActionController::class)->shallow();
 
-        Route::post('actions/{action}/generate', [GenerationController::class, 'generate']);
-        Route::post('generate', [GenerationController::class, 'generateStandalone']);
+        Route::middleware('throttle:ai')->group(function () {
+            Route::post('actions/{action}/generate', [GenerationController::class, 'generate']);
+            Route::post('generate', [GenerationController::class, 'generateStandalone']);
+        });
         Route::get('generate/history', [GenerationController::class, 'standaloneHistory']);
         Route::put('generate/session/{sessionId}', [GenerationController::class, 'renameSession']);
         Route::delete('generate/session/{sessionId}', [GenerationController::class, 'destroySession']);
@@ -68,7 +73,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('leads', LeadController::class);
         Route::get('leads/{lead}/activities', [LeadActivityController::class, 'index']);
         Route::post('leads/{lead}/activities', [LeadActivityController::class, 'store']);
-        Route::delete('leads/{lead}/activities/{activity}', [LeadActivityController::class, 'destroy']);
+        Route::delete('leads/{lead}/activities/{activity}', [LeadActivityController::class, 'destroy'])->scopeBindings();
 
         Route::patch('tasks/{task}/toggle', [TaskController::class, 'toggle']);
         Route::apiResource('tasks', TaskController::class)->except('show');
@@ -79,7 +84,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('menus', [MenuController::class, 'index']);
         Route::apiResource('roles', RoleController::class)->except('show');
-        Route::apiResource('team-members', TeamMemberController::class)->except('show');
+        Route::apiResource('team-members', TeamMemberController::class)->except('show', 'store');
+        Route::post('team-members', [TeamMemberController::class, 'store'])->middleware('throttle:20,60')->name('team-members.store');
 
         Route::get('audit-logs', [AuditLogController::class, 'index']);
 

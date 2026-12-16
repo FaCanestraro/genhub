@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\CompanyUser;
 use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
@@ -83,7 +84,7 @@ class AuthController extends Controller
      */
     public function companies(Request $request)
     {
-        $memberships = $request->user()->companyMemberships()->with(['company', 'role'])->get();
+        $memberships = $request->user()->companyMemberships()->where('is_pending', false)->with(['company', 'role'])->get();
 
         return response()->json($memberships->map(fn ($m) => [
             'id' => $m->company->id,
@@ -96,6 +97,59 @@ class AuthController extends Controller
                 'permissions' => $m->role->permissions,
             ] : null,
         ])->values());
+    }
+
+    /**
+     * Convites pendentes: alguém adicionou esta conta (já existente) a uma empresa. Só vira
+     * acesso quando a própria pessoa aceita.
+     */
+    public function invitations(Request $request)
+    {
+        $pending = $request->user()->companyMemberships()->where('is_pending', true)->with(['company', 'role'])->latest()->get();
+
+        return response()->json($pending->map(fn ($m) => [
+            'company_id' => $m->company->id,
+            'company_name' => $m->company->name,
+            'role' => $m->role?->name,
+            'invited_at' => $m->created_at,
+        ])->values());
+    }
+
+    public function acceptInvitation(Request $request, int $companyId)
+    {
+        $membership = $this->pendingInvitation($request, $companyId);
+        $membership->update(['is_pending' => false]);
+
+        // Conta só-admin passa a ter acesso à área de cliente ao entrar numa empresa.
+        if (!$request->user()->is_client) {
+            $request->user()->forceFill(['is_client' => true])->save();
+        }
+
+        AuditLogger::log('settings', 'team_member.invitation_accepted', "\"{$request->user()->name}\" aceitou o convite para a equipe", [
+            'company_id' => $companyId,
+            'subject' => $request->user(),
+        ]);
+
+        return response()->json(['company_id' => $companyId]);
+    }
+
+    public function declineInvitation(Request $request, int $companyId)
+    {
+        $this->pendingInvitation($request, $companyId)->delete();
+
+        AuditLogger::log('settings', 'team_member.invitation_declined', 'Convite para a equipe recusado', [
+            'company_id' => $companyId,
+        ]);
+
+        return response()->json(null, 204);
+    }
+
+    private function pendingInvitation(Request $request, int $companyId): CompanyUser
+    {
+        return CompanyUser::where('company_id', $companyId)
+            ->where('user_id', $request->user()->id)
+            ->where('is_pending', true)
+            ->firstOrFail();
     }
 
     public function updateProfile(Request $request)

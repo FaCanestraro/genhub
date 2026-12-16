@@ -110,7 +110,9 @@ class ProcessGeneration implements ShouldQueue
                 'duration_ms' => (int) round($generation->started_at->diffInMilliseconds(now())),
             ]);
         } catch (\Throwable $e) {
-            $errorMsg = $e->getMessage();
+            // Mensagens de exceção do Guzzle trazem a URL da requisição; nada de chave pode
+            // chegar em generations.error_message (visível ao cliente) nem no audit log.
+            $errorMsg = self::redactSecrets($e->getMessage());
 
             $userMessage = match (true) {
                 str_contains($errorMsg, 'quota') || str_contains($errorMsg, 'RESOURCE_EXHAUSTED')
@@ -144,6 +146,15 @@ class ProcessGeneration implements ShouldQueue
                 'duration_ms' => (int) round($generation->started_at->diffInMilliseconds(now())),
             ]);
         }
+    }
+
+    public static function redactSecrets(string $message): string
+    {
+        return preg_replace([
+            '/([?&](?:key|api_key|token)=)[^&\s"\']+/i',
+            '/AIza[0-9A-Za-z_\-]{20,}/',
+            '/(Bearer\s+)[A-Za-z0-9._\-]+/i',
+        ], ['$1[REDACTED]', '[REDACTED]', '$1[REDACTED]'], $message);
     }
 
     // Prioridade: ComfyUI (local, sem custo) > MuAPI > Gemini como fallback padrão.

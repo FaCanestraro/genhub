@@ -133,6 +133,7 @@
                 <span v-if="companyStore.current?.name" class="ml-auto text-xs truncate max-w-[40%]" style="color: var(--text-muted)">{{ companyStore.current.name }}</span>
             </header>
             <main class="flex-1 overflow-y-auto flex flex-col">
+                <PendingInvitations />
                 <RouterView />
             </main>
         </div>
@@ -143,6 +144,7 @@
 import { onMounted, ref, computed, watch, onUnmounted } from 'vue'
 import { useRouter, useRoute, RouterLink, RouterView } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import PendingInvitations from '@/components/PendingInvitations.vue'
 import { useCompanyStore } from '@/stores/company'
 import { useSettingsStore } from '@/stores/settings'
 import { LayoutDashboard, Package, Megaphone, LogOut, UserCircle, Sparkles, History, CheckSquare, Settings, Wand2, Images, Users, KanbanSquare, ShieldCheck, Building2, ChevronsUpDown, Check, Menu, X, ChevronLeft } from 'lucide-vue-next'

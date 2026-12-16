@@ -2,10 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
 class AuditLog extends Model
 {
+    use MassPrunable;
+
+    public function prunable(): Builder
+    {
+        return static::where('created_at', '<', now()->subDays(config('logging.audit_retention_days')));
+    }
+
     protected $fillable = [
         'company_id', 'causer_id', 'area', 'action', 'status', 'description',
         'input', 'output', 'ai_model', 'duration_ms',
