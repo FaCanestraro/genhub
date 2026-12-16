@@ -11,14 +11,18 @@ class TemplateController extends Controller
     public function index(Request $request)
     {
         return response()->json(
-            Template::orderByDesc('is_favorite')->latest()->get()
+            Template::withExists(['favoritedBy as is_favorite' => fn ($q) => $q->where('companies.id', $request->company()->id)])
+                ->orderByDesc('is_favorite')
+                ->latest()
+                ->get()
         );
     }
 
-    public function toggleFavorite(Template $template)
+    // Favorito é por empresa: templates são globais, então nunca altere o registro do template.
+    public function toggleFavorite(Request $request, Template $template)
     {
-        $template->update(['is_favorite' => !$template->is_favorite]);
+        $result = $template->favoritedBy()->toggle([$request->company()->id]);
 
-        return response()->json(['is_favorite' => $template->is_favorite]);
+        return response()->json(['is_favorite' => !empty($result['attached'])]);
     }
 }
