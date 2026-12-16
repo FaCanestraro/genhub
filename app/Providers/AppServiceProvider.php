@@ -41,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         if ($this->app->environment('production')) {
+            // Debug em produção expõe stack trace, SQL e variáveis de ambiente nas respostas de erro.
+            config(['app.debug' => false]);
             URL::forceScheme('https');
         }
 
@@ -66,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
         $candidates = [
             ini_get('curl.cainfo'),
             ini_get('openssl.cafile'),
-            'C:/Users/fabio/AppData/Local/Microsoft/WinGet/Packages/PHP.PHP.8.5_Microsoft.Winget.Source_8wekyb3d8bbwe/cacert.pem',
+            config('services.http_ca_bundle'), // HTTP_CA_BUNDLE, ex.: cacert.pem do PHP no Windows
         ];
 
         foreach ($candidates as $path) {
