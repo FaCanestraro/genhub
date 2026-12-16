@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Contracts\VideoClipRenderer;
 use App\Models\Action;
 use App\Models\AiCredential;
+use App\Rules\PublicHttpUrl;
 use App\Services\Concerns\BuildsPrintPrompt;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -221,7 +222,7 @@ class ComfyUiService implements VideoClipRenderer
 
     private function runWorkflow(string $baseUrl, array $workflow, int $maxWaitSeconds): array
     {
-        $submit = Http::timeout(30)->post("{$baseUrl}/prompt", [
+        $submit = $this->http()->timeout(30)->post("{$baseUrl}/prompt", [
             'prompt' => $workflow,
             'client_id' => (string) Str::uuid(),
         ]);
@@ -241,7 +242,7 @@ class ComfyUiService implements VideoClipRenderer
             sleep(2);
 
             try {
-                $history = Http::timeout(15)->get("{$baseUrl}/history/{$promptId}");
+                $history = $this->http()->timeout(15)->get("{$baseUrl}/history/{$promptId}");
             } catch (\Illuminate\Http\Client\ConnectionException) {
                 continue;
             }
@@ -284,7 +285,7 @@ class ComfyUiService implements VideoClipRenderer
 
     private function downloadOutput(string $baseUrl, array $file): string
     {
-        return Http::timeout(60)->get("{$baseUrl}/view", [
+        return $this->http()->timeout(60)->get("{$baseUrl}/view", [
             'filename' => $file['filename'],
             'subfolder' => $file['subfolder'] ?? '',
             'type' => $file['type'] ?? 'output',
@@ -300,6 +301,17 @@ class ComfyUiService implements VideoClipRenderer
 
         abort_if(!$url, 422, 'Cadastre a URL do ComfyUI em Configurações > Inteligência Artificial.');
 
+        // Revalida no uso: URLs salvas antes da validação, ou cujo DNS mudou depois.
+        if (!PublicHttpUrl::allows($url)) {
+            throw new \RuntimeException('A URL do ComfyUI cadastrada não é permitida (precisa ser um servidor público).');
+        }
+
         return rtrim($url, '/');
+    }
+
+    // Sem redirects: um ComfyUI malicioso responderia 302 para um serviço interno.
+    private function http(): \Illuminate\Http\Client\PendingRequest
+    {
+        return Http::withOptions(['allow_redirects' => false]);
     }
 }

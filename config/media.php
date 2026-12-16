@@ -14,5 +14,8 @@ return [
     'ai_per_minute' => (int) env('AI_RATE_PER_MINUTE', 5),
     'ai_per_day' => (int) env('AI_RATE_PER_DAY', 100),
 
+    // Permite URLs de IA (ComfyUI) em localhost/rede privada. Só para desenvolvimento.
+    'allow_private_ai_urls' => (bool) env('AI_ALLOW_PRIVATE_URLS', env('APP_ENV') === 'local'),
+
     'local_llm_url' => env('LOCAL_LLM_URL', 'http://localhost:1234/v1'),
 ];

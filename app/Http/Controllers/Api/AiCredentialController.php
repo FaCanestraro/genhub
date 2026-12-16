@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\CheckPermission;
 use App\Models\AiCredential;
+use App\Rules\PublicHttpUrl;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -52,7 +53,7 @@ class AiCredentialController extends Controller implements HasMiddleware
         $data = $request->validate([
             'provider' => ['required', Rule::in(array_keys(config('ai_providers')))],
             'api_key' => $request->provider === 'comfyui'
-                ? 'required|url|max:1000'
+                ? ['required', 'string', 'max:1000', new PublicHttpUrl]
                 : 'required|string|max:1000',
         ]);
 
@@ -83,7 +84,9 @@ class AiCredentialController extends Controller implements HasMiddleware
 
         $data = $request->validate([
             'is_active' => 'sometimes|boolean',
-            'api_key' => 'sometimes|string|max:1000',
+            'api_key' => $ai_provider->provider === 'comfyui'
+                ? ['sometimes', 'string', 'max:1000', new PublicHttpUrl]
+                : 'sometimes|string|max:1000',
         ]);
 
         $ai_provider->update($data);
