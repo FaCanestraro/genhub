@@ -55,6 +55,7 @@
                 <span class="tech-label ml-auto">Admin</span>
             </header>
             <main class="flex-1 overflow-y-auto flex flex-col">
+                <PendingInvitations />
                 <RouterView />
             </main>
         </div>
@@ -65,6 +66,7 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute, RouterLink, RouterView } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import PendingInvitations from '@/components/PendingInvitations.vue'
 import { Users2, LayoutTemplate, LogOut, ArrowLeftRight, UserCog, Menu, X } from 'lucide-vue-next'
 
 const router = useRouter()

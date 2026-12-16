@@ -25,7 +25,7 @@ class AdminClientController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         $companies = Company::with('owners')
-            ->withCount(['memberships as members_count' => fn ($q) => $q->where('is_owner', false)])
+            ->withCount(['memberships as members_count' => fn ($q) => $q->where('is_owner', false)->where('is_pending', false)])
             ->latest()
             ->get();
 

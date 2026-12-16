@@ -8,9 +8,10 @@ class CompanyUser extends Model
 {
     protected $table = 'company_user';
 
-    protected $fillable = ['company_id', 'user_id', 'role_id', 'is_owner'];
+    protected $fillable = ['company_id', 'user_id', 'role_id', 'is_owner', 'is_pending'];
 
-    protected $casts = ['is_owner' => 'boolean'];
+    // is_pending: convite ainda não aceito pelo usuário; não dá acesso à empresa.
+    protected $casts = ['is_owner' => 'boolean', 'is_pending' => 'boolean'];
 
     public function company()
     {

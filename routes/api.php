@@ -31,6 +31,9 @@ Route::prefix('auth')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::get('companies', [AuthController::class, 'companies']);
+        Route::get('invitations', [AuthController::class, 'invitations']);
+        Route::post('invitations/{companyId}/accept', [AuthController::class, 'acceptInvitation'])->whereNumber('companyId');
+        Route::delete('invitations/{companyId}', [AuthController::class, 'declineInvitation'])->whereNumber('companyId');
         Route::put('profile', [AuthController::class, 'updateProfile']);
         Route::put('password', [AuthController::class, 'changePassword']);
         Route::post('logout', [AuthController::class, 'logout']);

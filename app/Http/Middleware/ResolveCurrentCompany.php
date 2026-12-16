@@ -22,6 +22,7 @@ class ResolveCurrentCompany
 
         $membership = CompanyUser::where('company_id', $companyId)
             ->where('user_id', $request->user()->id)
+            ->where('is_pending', false)
             ->first();
 
         abort_if(!$membership, 403, 'Você não tem acesso a essa empresa.');
