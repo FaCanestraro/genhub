@@ -54,6 +54,7 @@ class LeadActivityController extends Controller implements HasMiddleware
     public function destroy(Request $request, Lead $lead, LeadActivity $activity)
     {
         abort_if($lead->company_id !== $request->company()->id, 403);
+        abort_if($activity->lead_id !== $lead->id, 404);
         $activity->delete();
         return response()->json(null, 204);
     }

@@ -70,7 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('leads', LeadController::class);
         Route::get('leads/{lead}/activities', [LeadActivityController::class, 'index']);
         Route::post('leads/{lead}/activities', [LeadActivityController::class, 'store']);
-        Route::delete('leads/{lead}/activities/{activity}', [LeadActivityController::class, 'destroy']);
+        Route::delete('leads/{lead}/activities/{activity}', [LeadActivityController::class, 'destroy'])->scopeBindings();
 
         Route::patch('tasks/{task}/toggle', [TaskController::class, 'toggle']);
         Route::apiResource('tasks', TaskController::class)->except('show');
