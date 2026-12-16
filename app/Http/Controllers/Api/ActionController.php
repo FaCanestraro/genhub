@@ -7,6 +7,7 @@ use App\Http\Middleware\CheckPermission;
 use App\Models\Action;
 use App\Models\Campaign;
 use App\Models\Generation;
+use App\Models\Product;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -55,7 +56,8 @@ class ActionController extends Controller implements HasMiddleware
             'platform'             => 'required|in:instagram,tiktok,facebook,youtube',
             'title'                => 'required|string|max:255',
             'brief'                => 'nullable|string',
-            'product_ids'          => 'nullable|array',
+            'product_ids'          => 'nullable|array|max:50',
+            'product_ids.*'        => 'integer',
             'resolution'           => 'nullable|string',
             'quantity'             => 'integer|min:1|max:10',
             'scheduled_at'         => 'nullable|date',
@@ -65,6 +67,7 @@ class ActionController extends Controller implements HasMiddleware
 
         $attachIds = $data['attach_generation_ids'] ?? [];
         unset($data['attach_generation_ids']);
+        $data = $this->ownProductIds($request, $data);
 
         $action = $campaign->actions()->create([
             ...$data,
@@ -93,7 +96,8 @@ class ActionController extends Controller implements HasMiddleware
 
         $action->load('generations.assets', 'campaign');
 
-        $products = \App\Models\Product::whereIn('id', $action->product_ids ?? [])
+        $products = Product::where('company_id', $request->company()->id)
+            ->whereIn('id', $action->product_ids ?? [])
             ->get(['id', 'name', 'description', 'price', 'category', 'images']);
 
         $action->setAttribute('products', $products);
@@ -116,13 +120,15 @@ class ActionController extends Controller implements HasMiddleware
             'type'                    => 'sometimes|in:post,reel,carousel,story,tiktok_video',
             'resolution'              => 'nullable|string',
             'quantity'                => 'integer|min:1|max:10',
-            'product_ids'             => 'nullable|array',
+            'product_ids'             => 'nullable|array|max:50',
+            'product_ids.*'           => 'integer',
             'attach_generation_ids'   => 'nullable|array',
             'attach_generation_ids.*' => 'integer',
         ]);
 
         $attachIds = $data['attach_generation_ids'] ?? [];
         unset($data['attach_generation_ids']);
+        $data = $this->ownProductIds($request, $data);
 
         $action->update($data);
 
@@ -138,6 +144,22 @@ class ActionController extends Controller implements HasMiddleware
         ]);
 
         return response()->json($action);
+    }
+
+    /**
+     * Mantém só ids de produtos desta empresa. Filtra em vez de rejeitar: a tela reenvia o
+     * product_ids da ação ao editar, que pode ter um produto já excluído.
+     */
+    private function ownProductIds(Request $request, array $data): array
+    {
+        if (array_key_exists('product_ids', $data) && $data['product_ids'] !== null) {
+            $data['product_ids'] = Product::where('company_id', $request->company()->id)
+                ->whereIn('id', $data['product_ids'])
+                ->pluck('id')
+                ->all();
+        }
+
+        return $data;
     }
 
     public function destroy(Request $request, Action $action)
