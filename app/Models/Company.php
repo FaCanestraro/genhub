@@ -8,7 +8,8 @@ class Company extends Model
 {
     protected $fillable = ['name', 'cnpj', 'monthly_fee'];
 
-    protected $casts = ['monthly_fee' => 'decimal:2'];
+    // platform_ai_enabled fica fora do $fillable de propósito: só o admin altera (forceFill).
+    protected $casts = ['monthly_fee' => 'decimal:2', 'platform_ai_enabled' => 'boolean'];
 
     public function memberships()
     {

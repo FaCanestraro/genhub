@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Contracts\VideoClipRenderer;
 use App\Models\Action;
 use App\Models\AiCredential;
+use App\Models\Company;
 use App\Services\Concerns\BuildsPrintPrompt;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -252,7 +253,7 @@ class GeminiService implements VideoClipRenderer
 
             if ($text === null) {
                 $source = 'gemini';
-                $key = $this->resolveApiKey($companyId);
+                $key = $this->resolveApiKey($companyId, required: false);
                 if (!$key) {
                     Log::info('planVideoSegments: sem LLM disponível (local fora do ar, sem chave Gemini) — plano único.');
                     return null;
@@ -370,15 +371,15 @@ class GeminiService implements VideoClipRenderer
             }
         }
 
-        $startResponse = Http::timeout(30)->post(
-            "{$this->apiBase}/models/{$this->videoModel}:predictLongRunning?key={$key}",
+        $startResponse = Http::withHeaders(['x-goog-api-key' => $key])->timeout(30)->post(
+            "{$this->apiBase}/models/{$this->videoModel}:predictLongRunning",
             ['instances' => [$instance], 'parameters' => $parameters]
         );
 
         if (!$startResponse->successful() && isset($instance['image']) && str_contains($startResponse->body(), "isn't supported by this model")) {
             unset($instance['image']);
-            $startResponse = Http::timeout(30)->post(
-                "{$this->apiBase}/models/{$this->videoModel}:predictLongRunning?key={$key}",
+            $startResponse = Http::withHeaders(['x-goog-api-key' => $key])->timeout(30)->post(
+                "{$this->apiBase}/models/{$this->videoModel}:predictLongRunning",
                 ['instances' => [$instance], 'parameters' => $parameters]
             );
         }
@@ -465,8 +466,8 @@ class GeminiService implements VideoClipRenderer
             }
         }
 
-        $startResponse = Http::timeout(30)->post(
-            "{$this->apiBase}/models/{$this->videoModel}:predictLongRunning?key={$key}",
+        $startResponse = Http::withHeaders(['x-goog-api-key' => $key])->timeout(30)->post(
+            "{$this->apiBase}/models/{$this->videoModel}:predictLongRunning",
             ['instances' => [$instance], 'parameters' => $parameters]
         );
 
@@ -475,8 +476,8 @@ class GeminiService implements VideoClipRenderer
         // never breaks because of this best-effort enhancement.
         if (!$startResponse->successful() && isset($instance['image']) && str_contains($startResponse->body(), "isn't supported by this model")) {
             unset($instance['image']);
-            $startResponse = Http::timeout(30)->post(
-                "{$this->apiBase}/models/{$this->videoModel}:predictLongRunning?key={$key}",
+            $startResponse = Http::withHeaders(['x-goog-api-key' => $key])->timeout(30)->post(
+                "{$this->apiBase}/models/{$this->videoModel}:predictLongRunning",
                 ['instances' => [$instance], 'parameters' => $parameters]
             );
         }
@@ -563,15 +564,25 @@ class GeminiService implements VideoClipRenderer
      * Resolves which Gemini API key to use: the account's own credential (if any and active)
      * takes priority, falling back to GEMINI_API_KEY from .env.
      */
-    private function resolveApiKey(int $companyId): string
+    private function resolveApiKey(int $companyId, bool $required = true): string
     {
         $credential = AiCredential::where('company_id', $companyId)
             ->where('provider', 'gemini')
             ->where('is_active', true)
             ->first();
 
-        return $credential?->api_key ?: config('gemini.api_key');
+        // A chave da plataforma só vale para empresas liberadas pelo admin (Denial of Wallet).
+        $key = $credential?->api_key
+            ?: (Company::whereKey($companyId)->value('platform_ai_enabled') ? (string) config('gemini.api_key') : '');
+
+        if ($key === '' && $required) {
+            throw new \RuntimeException(self::MISSING_KEY_MESSAGE);
+        }
+
+        return $key;
     }
+
+    public const MISSING_KEY_MESSAGE = 'Cadastre uma chave de IA em Configurações > Inteligência Artificial.';
 
     /**
      * Downloads the first product photo (if any), so it can later be uploaded to the Gemini
@@ -635,7 +646,8 @@ class GeminiService implements VideoClipRenderer
                 'X-Goog-Upload-Command' => 'start',
                 'X-Goog-Upload-Header-Content-Length' => (string) strlen($bytes),
                 'X-Goog-Upload-Header-Content-Type' => $mimeType,
-            ])->timeout(15)->post("https://generativelanguage.googleapis.com/upload/v1beta/files?key={$key}", [
+                'x-goog-api-key' => $key,
+            ])->timeout(15)->post("https://generativelanguage.googleapis.com/upload/v1beta/files", [
                 'file' => ['display_name' => 'product-reference-' . uniqid()],
             ]);
 
@@ -678,8 +690,8 @@ class GeminiService implements VideoClipRenderer
             sleep(5);
 
             try {
-                $response = Http::timeout(15)->get(
-                    "{$this->apiBase}/{$operationName}?key={$key}"
+                $response = Http::withHeaders(['x-goog-api-key' => $key])->timeout(15)->get(
+                    "{$this->apiBase}/{$operationName}"
                 );
             } catch (\Illuminate\Http\Client\ConnectionException) {
                 // Blip de rede numa checagem de status isolada não deve derrubar a geração
@@ -720,8 +732,8 @@ class GeminiService implements VideoClipRenderer
     {
         $key = $this->resolveApiKey($companyId);
 
-        $response = Http::timeout(60)->post(
-            "{$this->apiBase}/models/{$this->textModel}:generateContent?key={$key}",
+        $response = Http::withHeaders(['x-goog-api-key' => $key])->timeout(60)->post(
+            "{$this->apiBase}/models/{$this->textModel}:generateContent",
             ['contents' => [['parts' => [['text' => $prompt]]]]]
         );
 
@@ -741,8 +753,8 @@ class GeminiService implements VideoClipRenderer
 
         $prompt = trim($prompt) . "\n\n" . $this->packagingFidelityRule();
 
-        $response = Http::timeout(60)->post(
-            "{$this->apiBase}/models/{$this->imageModel}:generateContent?key={$key}",
+        $response = Http::withHeaders(['x-goog-api-key' => $key])->timeout(60)->post(
+            "{$this->apiBase}/models/{$this->imageModel}:generateContent",
             [
                 'contents' => [['parts' => [['text' => $prompt]]]],
             ]

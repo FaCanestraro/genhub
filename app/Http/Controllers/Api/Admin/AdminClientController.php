@@ -48,6 +48,7 @@ class AdminClientController extends Controller implements HasMiddleware
                 'usage' => ['image' => $images, 'video' => $videos, 'text' => $texts],
                 'estimated_ai_cost' => round($images * $pricing['image'] + $videos * $pricing['video'] + $texts * $pricing['text'], 2),
                 'monthly_fee' => $company->monthly_fee,
+                'platform_ai_enabled' => $company->platform_ai_enabled,
             ];
         });
 
@@ -57,17 +58,22 @@ class AdminClientController extends Controller implements HasMiddleware
     public function update(Request $request, Company $client)
     {
         $data = $request->validate([
-            'monthly_fee' => 'nullable|numeric|min:0',
+            'monthly_fee' => 'sometimes|nullable|numeric|min:0',
+            'platform_ai_enabled' => 'sometimes|boolean',
         ]);
 
         $client->forceFill($data)->save();
 
-        AuditLogger::log('billing', 'client.monthly_fee_updated', "Mensalidade de \"{$client->name}\" atualizada para R$ " . number_format($data['monthly_fee'] ?? 0, 2, ',', '.'), [
+        [$action, $description] = array_key_exists('monthly_fee', $data)
+            ? ['client.monthly_fee_updated', "Mensalidade de \"{$client->name}\" atualizada para R$ " . number_format($data['monthly_fee'] ?? 0, 2, ',', '.')]
+            : ['client.platform_ai_updated', 'Uso da chave de IA da plataforma ' . (!empty($data['platform_ai_enabled']) ? 'liberado' : 'bloqueado') . " para \"{$client->name}\""];
+
+        AuditLogger::log('billing', $action, $description, [
             'company_id' => $client->id,
             'causer_id' => $request->user()->id,
             'input' => $data,
         ]);
 
-        return response()->json(['id' => $client->id, 'monthly_fee' => $client->monthly_fee]);
+        return response()->json(['id' => $client->id, 'monthly_fee' => $client->monthly_fee, 'platform_ai_enabled' => $client->platform_ai_enabled]);
     }
 }

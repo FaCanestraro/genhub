@@ -25,8 +25,8 @@ use App\Http\Middleware\ResolveCurrentCompany;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']);
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:3,60');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
@@ -52,8 +52,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('actions', [ActionController::class, 'allActions']);
         Route::apiResource('campaigns.actions', ActionController::class)->shallow();
 
-        Route::post('actions/{action}/generate', [GenerationController::class, 'generate']);
-        Route::post('generate', [GenerationController::class, 'generateStandalone']);
+        Route::middleware('throttle:ai')->group(function () {
+            Route::post('actions/{action}/generate', [GenerationController::class, 'generate']);
+            Route::post('generate', [GenerationController::class, 'generateStandalone']);
+        });
         Route::get('generate/history', [GenerationController::class, 'standaloneHistory']);
         Route::put('generate/session/{sessionId}', [GenerationController::class, 'renameSession']);
         Route::delete('generate/session/{sessionId}', [GenerationController::class, 'destroySession']);
