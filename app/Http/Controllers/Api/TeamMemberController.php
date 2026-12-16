@@ -18,13 +18,12 @@ class TeamMemberController extends Controller
 
         $members = CompanyUser::where('company_id', $request->company()->id)
             ->where('is_owner', false)
-            ->with(['user:id,name,email,phone', 'role:id,name'])
+            ->with(['user:id,name,email', 'role:id,name'])
             ->get()
             ->map(fn (CompanyUser $m) => [
                 'id' => $m->user->id,
                 'name' => $m->user->name,
                 'email' => $m->user->email,
-                'phone' => $m->user->phone,
                 'role_id' => $m->role_id,
                 'role' => $m->role,
             ])
@@ -91,11 +90,12 @@ class TeamMemberController extends Controller
             'input' => ['name' => $member->name, 'email' => $member->email, 'role_id' => $data['role_id']],
         ]);
 
+        // Nada da conta de um usuário pré-existente volta aqui (nome/telefone): senão o
+        // convite vira consulta de dados pessoais por e-mail.
         return response()->json([
             'id' => $member->id,
-            'name' => $member->name,
-            'email' => $member->email,
-            'phone' => $member->phone,
+            'name' => $existingUser ? null : $member->name,
+            'email' => $data['email'],
             'role_id' => $membership->role_id,
             'role' => $membership->load('role')->role,
         ], 201);
@@ -132,7 +132,6 @@ class TeamMemberController extends Controller
             'id' => $team_member->id,
             'name' => $team_member->name,
             'email' => $team_member->email,
-            'phone' => $team_member->phone,
             'role_id' => $membership->role_id,
             'role' => $membership->load('role')->role,
         ]);

@@ -81,7 +81,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('menus', [MenuController::class, 'index']);
         Route::apiResource('roles', RoleController::class)->except('show');
-        Route::apiResource('team-members', TeamMemberController::class)->except('show');
+        Route::apiResource('team-members', TeamMemberController::class)->except('show', 'store');
+        Route::post('team-members', [TeamMemberController::class, 'store'])->middleware('throttle:20,60')->name('team-members.store');
 
         Route::get('audit-logs', [AuditLogController::class, 'index']);
 
