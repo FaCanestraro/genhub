@@ -38,7 +38,7 @@ class ProductController extends Controller implements HasMiddleware
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'sku' => 'nullable|string|max:100',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
             'category' => 'nullable|string|max:100',
             'price' => 'nullable|numeric|min:0',
             'price_discount' => 'nullable|numeric|min:0',
@@ -70,7 +70,7 @@ class ProductController extends Controller implements HasMiddleware
         $data = $request->validate([
             'name' => 'sometimes|string|max:255',
             'sku' => 'nullable|string|max:100',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
             'category' => 'nullable|string|max:100',
             'price' => 'nullable|numeric|min:0',
             'price_discount' => 'nullable|numeric|min:0',

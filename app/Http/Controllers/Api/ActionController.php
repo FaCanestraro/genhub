@@ -55,7 +55,7 @@ class ActionController extends Controller implements HasMiddleware
             'type'                 => 'required|in:post,reel,carousel,story,tiktok_video',
             'platform'             => 'required|in:instagram,tiktok,facebook,youtube',
             'title'                => 'required|string|max:255',
-            'brief'                => 'nullable|string',
+            'brief'                => 'nullable|string|max:5000',
             'product_ids'          => 'nullable|array|max:50',
             'product_ids.*'        => 'integer',
             'resolution'           => 'nullable|string',
@@ -111,7 +111,7 @@ class ActionController extends Controller implements HasMiddleware
 
         $data = $request->validate([
             'title'                   => 'sometimes|string|max:255',
-            'brief'                   => 'nullable|string',
+            'brief'                   => 'nullable|string|max:5000',
             'caption'                 => 'nullable|string',
             'hashtags'                => 'nullable|array',
             'status'                  => 'in:draft,generating,ready,scheduled,published,failed',
