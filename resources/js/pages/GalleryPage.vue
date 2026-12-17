@@ -81,7 +81,7 @@
 
                         <span class="card-overlay">
                             <span class="type-pill">
-                                <Play v-if="t.type === 'video'" class="w-2.5 h-2.5" />
+                                <span class="lap-bolinha" :style="{ '--lap-cor': typeColor(t.type) }"></span>
                                 {{ t.type === 'video' ? 'Vídeo' : 'Imagem' }}
                             </span>
                             <span class="block mt-1.5 text-[13px] font-semibold text-white leading-snug">{{ t.title }}</span>
@@ -269,6 +269,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { typeColor } from '@/utils/generationTypes'
 import { RouterLink } from 'vue-router'
 import { Film, Image as ImageIcon, X, Sparkles, Loader2, Download, LayoutTemplate, Star, Search, Play, Copy, Check, History, LayoutGrid, Package, PackageX, ChevronDown } from 'lucide-vue-next'
 import api from '@/services/api'
@@ -524,15 +525,14 @@ async function generate() {
 .type-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
+    gap: 8px;
+    padding: 0 8px;
+    height: 22px;
     border-radius: 9999px;
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 500;
     color: #fff;
-    background: color-mix(in srgb, var(--brand) 45%, transparent);
+    background: rgb(0 0 0 / .55);
 }
 .favorite-btn {
     position: absolute;

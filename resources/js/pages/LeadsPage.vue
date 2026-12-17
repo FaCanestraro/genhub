@@ -4,7 +4,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
             <div>
                 <h1 class="page-hero-title text-2xl flex items-center gap-3">
-                    <Users class="w-6 h-6 text-violet-400" />
+                    <Users class="w-6 h-6" style="color: var(--cor-texto-3)" />
                     Leads
                 </h1>
                 <p class="text-gray-400 mt-1">Gerencie seus leads e acompanhe o progresso.</p>
@@ -34,7 +34,7 @@
         <!-- Tabela -->
         <div class="glass-modal rounded-2xl overflow-hidden">
             <div v-if="loading" class="p-8 text-center">
-                <Loader2 class="w-6 h-6 text-violet-400 animate-spin mx-auto" />
+                <Loader2 class="w-6 h-6 lap-acento animate-spin mx-auto" />
             </div>
 
             <div v-else-if="leads.length === 0" class="p-16 text-center">
@@ -48,13 +48,13 @@
             <ul class="md:hidden divide-y divide-gray-800">
                 <li v-for="lead in leads" :key="lead.id">
                     <RouterLink :to="`/leads/${lead.id}`" class="flex items-start gap-3 px-4 py-3.5 hover:bg-gray-800/50 transition-colors">
-                        <div class="w-9 h-9 rounded-full bg-violet-600/20 flex items-center justify-center text-violet-400 font-semibold text-sm flex-shrink-0">
+                        <div class="w-9 h-9 rounded-full lap-avatar flex items-center justify-center font-semibold text-sm flex-shrink-0">
                             {{ lead.nome.charAt(0).toUpperCase() }}
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-medium text-white truncate">{{ lead.nome }}</span>
-                                <span :class="statusClass(lead.status)" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium flex-shrink-0">{{ statusLabel(lead.status) }}</span>
+                                <span class="inline-flex items-center gap-2 text-xs flex-shrink-0" style="color: var(--cor-texto-2)"><span class="lap-bolinha" :style="{ '--lap-cor': stageColor(lead.status) }"></span>{{ statusLabel(lead.status) }}</span>
                             </div>
                             <p v-if="lead.email || lead.telefone" class="text-sm text-gray-400 truncate mt-0.5">{{ lead.email || lead.telefone }}</p>
                             <p class="text-xs text-gray-500 mt-1 truncate">
@@ -83,7 +83,7 @@
                     <tr v-for="lead in leads" :key="lead.id" class="hover:bg-gray-800/50 transition-colors group cursor-pointer" @click="router.push(`/leads/${lead.id}`)">
                         <td class="px-5 py-3.5">
                             <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-violet-600/20 flex items-center justify-center text-violet-400 font-semibold text-xs flex-shrink-0">
+                                <div class="w-8 h-8 rounded-full lap-avatar flex items-center justify-center font-semibold text-xs flex-shrink-0">
                                     {{ lead.nome.charAt(0).toUpperCase() }}
                                 </div>
                                 <span class="font-medium text-white">{{ lead.nome }}</span>
@@ -94,8 +94,8 @@
                             <div class="text-gray-500 text-xs">{{ lead.telefone }}</div>
                         </td>
                         <td class="px-5 py-3.5">
-                            <span :class="statusClass(lead.status)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-                                {{ statusLabel(lead.status) }}
+                            <span class="inline-flex items-center gap-2 text-xs" style="color: var(--cor-texto-2)">
+                                <span class="lap-bolinha" :style="{ '--lap-cor': stageColor(lead.status) }"></span>{{ statusLabel(lead.status) }}
                             </span>
                         </td>
                         <td class="px-5 py-3.5 text-gray-400 capitalize">{{ fonteLabel(lead.fonte) }}</td>
@@ -186,6 +186,7 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { stageColor } from '@/utils/leadStages'
 import { useRouter, RouterLink } from 'vue-router'
 import { Users, Plus, Search, Pencil, Trash2, X, Loader2 } from 'lucide-vue-next'
 import api from '@/services/api'
@@ -285,7 +286,7 @@ onMounted(fetchLeads)
 <style scoped>
 @reference "tailwindcss";
 .filter-select {
-    @apply bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-violet-500 transition-colors text-sm;
+    @apply bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[var(--cor-foco)] transition-colors text-sm;
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;

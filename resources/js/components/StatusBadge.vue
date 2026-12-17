@@ -1,8 +1,6 @@
 <template>
-    <span :style="styles" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full">
-        <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" :style="{ background: cfg.dot }"></span>
-        {{ cfg.label }}
-    </span>
+    <!-- Selo de status: só o que pede ação ganha cor; o que terminou fica neutro. Sem bolinha. -->
+    <span class="lap-selo" :class="tone ? `lap-selo--${tone}` : null">{{ cfg.label }}</span>
 </template>
 
 <script setup>
@@ -26,6 +24,9 @@ const CONFIG = {
     completed:  { label: 'Concluído',   dot: '#4ade80', bg: 'rgba(74,222,128,0.12)',  color: '#4ade80' },
 }
 
-const cfg = computed(() => CONFIG[props.status] ?? { label: props.status, dot: '#6b7280', bg: 'rgba(107,114,128,0.10)', color: '#9ca3af' })
-const styles = computed(() => ({ background: cfg.value.bg, color: cfg.value.color, border: `1px solid ${cfg.value.dot}22` }))
+const cfg = computed(() => CONFIG[props.status] ?? { label: props.status })
+
+// Tom do selo: perigo = falhou; alerta = parado ou esperando; info = em andamento; o resto neutro.
+const TONES = { failed: 'perigo', paused: 'alerta', pending: 'alerta', active: 'info', generating: 'info', processing: 'info', scheduled: 'info' }
+const tone = computed(() => TONES[props.status] ?? null)
 </script>

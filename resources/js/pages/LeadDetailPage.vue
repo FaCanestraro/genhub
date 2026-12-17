@@ -2,7 +2,7 @@
     <div class="flex flex-col h-full">
         <!-- Loading -->
         <div v-if="loading" class="flex-1 flex items-center justify-center">
-            <Loader2 class="w-6 h-6 text-violet-400 animate-spin" />
+            <Loader2 class="w-6 h-6 lap-acento animate-spin" />
         </div>
 
         <template v-else-if="lead">
@@ -14,7 +14,7 @@
                     </button>
                     <div class="min-w-0">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-violet-600/20 flex items-center justify-center text-violet-400 font-bold text-sm flex-shrink-0">
+                            <div class="w-9 h-9 rounded-full lap-avatar flex items-center justify-center font-bold text-sm flex-shrink-0">
                                 {{ lead.nome.charAt(0).toUpperCase() }}
                             </div>
                             <h1 class="text-xl font-bold text-white uppercase tracking-wide break-words min-w-0">{{ lead.nome }}</h1>
@@ -50,7 +50,7 @@
                     <!-- Status -->
                     <div>
                         <label class="label">Status</label>
-                        <select v-model="lead.status" @change="patchField('status', lead.status)" :disabled="!auth.can('leads', 'edit')" class="input uppercase font-semibold" :class="statusClass(lead.status)">
+                        <select v-model="lead.status" @change="patchField('status', lead.status)" :disabled="!auth.can('leads', 'edit')" class="input font-medium" :style="{ color: stageColor(lead.status) }">
                             <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
                         </select>
                     </div>
@@ -93,7 +93,7 @@
                 <div class="lg:flex-1 lg:overflow-y-auto flex flex-col border-b lg:border-b-0 lg:border-r border-gray-800">
                     <div class="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-800">
                         <h2 class="font-semibold text-white">Atividades</h2>
-                        <button v-if="auth.can('leads', 'create')" @click="openAddActivity" class="flex items-center gap-1.5 text-sm text-violet-400 hover:text-violet-300 border border-violet-800 hover:border-violet-600 px-3 py-1.5 rounded-lg transition-colors">
+                        <button v-if="auth.can('leads', 'create')" @click="openAddActivity" class="flex items-center gap-1.5 text-sm lap-botao-contorno px-3 py-1.5 rounded-lg transition-colors">
                             <Plus class="w-3.5 h-3.5" />Adicionar
                         </button>
                     </div>
@@ -153,7 +153,7 @@
 
                     <!-- TAREFAS -->
                     <div v-if="activeTab === 'tarefas'" class="flex-1 overflow-y-auto p-4">
-                        <button v-if="auth.can('tasks', 'create')" @click="openAddTask" class="w-full flex items-center gap-2 text-sm text-violet-400 hover:text-violet-300 border border-violet-800 hover:border-violet-600 rounded-lg px-3 py-2 transition-colors mb-3">
+                        <button v-if="auth.can('tasks', 'create')" @click="openAddTask" class="w-full flex items-center gap-2 text-sm lap-botao-contorno rounded-lg px-3 py-2 transition-colors mb-3">
                             <Plus class="w-3.5 h-3.5" />Nova Tarefa
                         </button>
 
@@ -335,6 +335,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { stageColor } from '@/utils/leadStages'
 import { useRoute, useRouter } from 'vue-router'
 import {
     ArrowLeft, Phone, Mail, MapPin, Pencil, Trash2, Plus,
@@ -389,15 +390,6 @@ const sortedActivities = computed(() =>
 
 function fonteLabel(v) { return fontes.find(f => f.value === v)?.label ?? v }
 
-function statusClass(v) {
-    const map = {
-        novo_lead: 'text-blue-300', contato_feito: 'text-cyan-300',
-        qualificacao: 'text-yellow-300', cotacao: 'text-orange-300',
-        negociacao: 'text-purple-300', fechado: 'text-green-300',
-    }
-    return map[v] ?? ''
-}
-
 function timeAgo(d) {
     if (!d) return ''
     const diff = (Date.now() - new Date(d).getTime()) / 1000
@@ -425,7 +417,7 @@ function activityIconClass(type) {
     return {
         status_change: 'bg-orange-500/20 text-orange-400',
         nota:          'bg-blue-500/20 text-blue-400',
-        tarefa:        'bg-violet-500/20 text-violet-400',
+        tarefa:        'lap-avatar',
         arquivo:       'bg-gray-700 text-gray-400',
     }[type] ?? 'bg-gray-700 text-gray-400'
 }

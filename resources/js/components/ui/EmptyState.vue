@@ -1,8 +1,11 @@
 <template>
     <!-- Estado vazio: diz o que falta e, quando possível, o próximo passo. -->
     <div class="flex flex-col items-center text-center gap-3 py-10 px-4">
-        <span class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: var(--surface-2); border: 1px solid var(--border-subtle)">
-            <component :is="icon" class="w-5 h-5" style="color: var(--text-secondary)" />
+        <!-- duas placas pequenas em 3D com o ícone da função (receita vazio da direção) -->
+        <span class="lap-vazio-arte" aria-hidden="true">
+            <span class="lap-vazio-chao"></span>
+            <span class="lap-vazio-placa lap-vazio-placa--tras"></span>
+            <span class="lap-vazio-placa"><component :is="icon" /></span>
         </span>
         <div class="flex flex-col gap-1">
             <p class="text-sm font-medium text-white">{{ title }}</p>

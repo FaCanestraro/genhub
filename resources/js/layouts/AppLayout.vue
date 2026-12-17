@@ -1,5 +1,5 @@
 <template>
-    <div class="flex h-screen text-gray-100" style="background: var(--bg-base)">
+    <div class="lap-app flex h-screen text-gray-100">
 
         <!-- Sidebar -->
         <!-- z-20: o botão de recolher sobressai pra área do conteúdo, que tem fundo próprio
@@ -52,7 +52,7 @@
                     <div
                         v-if="showCompanyMenu && companyStore.hasMultiple"
                         class="absolute left-0 right-0 mt-1 rounded-lg overflow-hidden z-20 py-1 min-w-[200px]"
-                        style="background: #14121d; border: 1px solid var(--border-subtle)"
+                        style="background: var(--cor-superficie-2); border: 1px solid var(--lap-luz-8); box-shadow: var(--sombra-2)"
                     >
                         <button
                             v-for="company in companyStore.companies"
@@ -103,7 +103,7 @@
             <div class="px-3 pb-4" style="border-top: 1px solid var(--border-subtle)">
                 <!-- system status -->
                 <div class="nav-status flex items-center gap-2 px-3 pt-3 pb-2" :title="collapsed ? 'Sistema operacional' : null">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" style="box-shadow: 0 0 5px #34d399"></span>
+                    <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: var(--cor-sucesso)"></span>
                     <span class="nav-text tech-label">Sistema operacional</span>
                 </div>
                 <RouterLink v-if="auth.isPlatformAdmin && auth.isClient" to="/admin/clients" class="nav-item">
@@ -126,7 +126,7 @@
         <!-- Main -->
         <div class="flex-1 flex flex-col min-w-0 relative z-10">
             <!-- Mobile top bar -->
-            <header class="lg:hidden flex items-center gap-3 h-14 px-3 flex-shrink-0" style="border-bottom: 1px solid var(--border-subtle); background: rgba(7, 6, 13, 0.85); backdrop-filter: blur(12px)">
+            <header class="lg:hidden flex items-center gap-3 h-14 px-3 flex-shrink-0" style="border-bottom: 1px solid var(--border-subtle); background: color-mix(in oklch, var(--cor-fundo) 88%, transparent); backdrop-filter: blur(12px)">
                 <button type="button" @click="menuOpen = true" class="icon-btn" aria-label="Abrir menu" :aria-expanded="menuOpen"><Menu class="w-5 h-5" /></button>
                 <img v-if="settings.logoUrl" :src="settings.logoUrl" alt="Logo" class="h-8 w-auto max-w-[140px] object-contain" />
                 <img v-else src="/creatiq-logo.png" alt="CREATIQ" class="h-7 w-auto" />
@@ -142,6 +142,7 @@
 
 <script setup>
 import { onMounted, ref, computed, watch, onUnmounted } from 'vue'
+import { useLapArea } from '@/utils/lapArea'
 import { useRouter, useRoute, RouterLink, RouterView } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import PendingInvitations from '@/components/PendingInvitations.vue'
@@ -207,6 +208,8 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
 const onKey = (e) => { if (e.key === 'Escape') menuOpen.value = false }
 onMounted(() => window.addEventListener('keydown', onKey))
 onUnmounted(() => window.removeEventListener('keydown', onKey))
+
+useLapArea()
 
 const isActive = (path) => route.path === path || (path !== '/' && route.path.startsWith(path + '/'))
 

@@ -29,3 +29,6 @@ Thumbs.db
 /graphify-out
 CLAUDE.MD
 /pipeline_output_muapi
+# lapidação visual: prints e medições ficam só na máquina; vai para o git apenas o relatório
+/lapidacao/*
+!/lapidacao/RELATORIO.md

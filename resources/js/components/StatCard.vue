@@ -1,19 +1,19 @@
 <template>
-    <component :is="to ? RouterLink : 'div'" :to="to" class="stat-card group p-5 flex flex-col gap-4" :class="{ 'cursor-pointer': to }">
+    <component :is="to ? RouterLink : 'div'" :to="to" class="stat-card group p-5 flex flex-col gap-3" :class="{ 'cursor-pointer': to }">
         <div class="flex items-center justify-between gap-3">
-            <p class="tech-label !text-[var(--text-secondary)]">{{ label }}</p>
+            <p class="text-sm" style="color: var(--cor-texto-2)">{{ label }}</p>
             <span class="panel-icon">
                 <component :is="icon" class="w-4 h-4" />
             </span>
         </div>
 
-        <div v-if="loading" class="shimmer h-8 w-24 rounded-md"></div>
-        <p v-else class="page-hero-title text-[1.9rem] leading-none">{{ value }}</p>
+        <div v-if="loading" class="shimmer h-9 w-24 rounded-md"></div>
+        <p v-else class="lap-numero">{{ value }}</p>
 
-        <p v-if="hint && !loading" class="text-xs flex items-center gap-1.5" :class="warning ? 'text-amber-300' : ''" :style="warning ? null : 'color: var(--text-muted)'">
-            <span v-if="warning" class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
-            {{ hint }}
-        </p>
+        <p v-if="hint && !loading" class="lap-variacao" :class="{ 'lap-alerta-texto': warning }">{{ hint }}</p>
+
+        <!-- peça quieta de dado real (casas, composição) -->
+        <slot v-if="!loading" />
     </component>
 </template>
 

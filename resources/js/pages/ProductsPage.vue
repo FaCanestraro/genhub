@@ -81,8 +81,8 @@
                     </div>
                     <p class="text-sm text-gray-300 mt-2 line-clamp-2">{{ p.description }}</p>
                     <div v-if="p.price" class="flex items-center gap-2 mt-3">
-                        <p class="font-semibold" :class="p.price_discount ? 'text-gray-500 line-through text-sm' : 'text-violet-400'">R$ {{ numberToCurrency(p.price) }}</p>
-                        <p v-if="p.price_discount" class="text-violet-400 font-semibold">R$ {{ numberToCurrency(p.price_discount) }}</p>
+                        <p class="font-semibold" :class="p.price_discount ? 'text-gray-500 line-through text-sm' : 'text-white'">R$ {{ numberToCurrency(p.price) }}</p>
+                        <p v-if="p.price_discount" class="text-white font-semibold">R$ {{ numberToCurrency(p.price_discount) }}</p>
                     </div>
                 </div>
             </div>
@@ -125,7 +125,7 @@
                                     v-for="sys in SYSTEMS"
                                     :key="sys.id"
                                     @click="pickSystem(sys)"
-                                    class="flex flex-col items-center gap-2 p-4 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] hover:border-violet-500/50 transition-all text-center group"
+                                    class="flex flex-col items-center gap-2 p-4 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/20 transition-all text-center group"
                                 >
                                     <span class="text-3xl">{{ sys.icon }}</span>
                                     <span class="text-sm font-medium text-gray-300 group-hover:text-white transition-colors">{{ sys.name }}</span>
@@ -204,7 +204,7 @@
                             <label class="block text-sm text-gray-400 mb-2">Imagem do produto</label>
                             <div
                                 class="image-drop-area"
-                                :class="{ 'border-violet-500': dragOver }"
+                                :class="{ 'lap-borda-acento': dragOver }"
                                 @dragover.prevent="dragOver = true"
                                 @dragleave="dragOver = false"
                                 @drop.prevent="onDrop"

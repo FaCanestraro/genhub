@@ -1,0 +1,98 @@
+/* Tokens da lapidação (escuro premium). Gerados por tokens.py (base neutra, tema escuro) e ligados à
+   cor de cada empresa: --brand, --brand-text e --brand-accent vêm do stores/settings.js em tempo real.
+   Ordem de carga: app.css → tokens.css → direcao.css → app-escuro.css. */
+
+:root {
+  color-scheme: dark;
+  /* base: fundo, superfícies (cartão, painel) e bordas */
+  --cor-fundo: #0e0e0e;
+  --cor-superficie: #151515;
+  --cor-superficie-2: #1c1c1c;
+  --cor-superficie-3: #232323;
+  --cor-borda: #2a2a2a;
+  --cor-borda-forte: #3e3e3e;
+  /* texto: principal, secundário, apagado (todos AA) */
+  --cor-texto: #f0f0f0;
+  --cor-texto-2: #b1b1b1;
+  --cor-texto-3: #8a8a8a;
+
+  /* marca: a cor que a empresa escolheu. O acento é a mesma cor clareada até passar 4,5:1 no fundo escuro. */
+  --brand-text: #ffffff;
+  --brand-accent: #905dff;
+  --cor-marca: var(--brand);
+  --cor-marca-texto: var(--brand-text);
+  --cor-marca-hover: color-mix(in oklch, var(--brand), var(--brand-text) 12%);
+  --cor-acento: var(--brand-accent);
+  --cor-acento-hover: color-mix(in oklch, var(--brand-accent), white 10%);
+  --cor-acento-suave: color-mix(in oklch, var(--brand) 16%, var(--cor-fundo));
+  --cor-acento-texto: #12101a;
+  --cor-foco: var(--brand-accent);
+
+  /* significado: variação, status (texto e fundo suave) */
+  --cor-sucesso: #5ac576;
+  --cor-alerta: #e19b1b;
+  --cor-perigo: #ff7e77;
+  --cor-info: #54b3fd;
+  --cor-sucesso-suave: #122d19;
+  --cor-alerta-suave: #352206;
+  --cor-perigo-suave: #3b1c1a;
+  --cor-info-suave: #0e293d;
+
+  /* categorias: na ordem, a mesma cor para o mesmo dado em toda tela */
+  --cor-cat-1: #ba8c01;
+  --cor-cat-2: #df5795;
+  --cor-cat-3: #de6e29;
+  --cor-cat-4: #19a4b7;
+  --cor-cat-5: #75a322;
+  --cor-cat-6: #468de5;
+  --cor-cat-7: #2ea55c;
+  --cor-cat-8: #8f6ce0;
+
+  --neutro-1: #0e0e0e;
+  --neutro-2: #151515;
+  --neutro-3: #1c1c1c;
+  --neutro-4: #232323;
+  --neutro-5: #2a2a2a;
+  --neutro-6: #313131;
+  --neutro-7: #3e3e3e;
+  --neutro-8: #525252;
+  --neutro-9: #737373;
+  --neutro-10: #808080;
+  --neutro-11: #b1b1b1;
+  --neutro-12: #f0f0f0;
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sombra-2: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px var(--cor-borda);
+
+  /* espaço: só estes degraus */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 20px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+  --espaco-10: 40px;
+  --espaco-12: 48px;
+  --espaco-16: 64px;
+  --raio-1: 6px;
+  --raio-2: 8px;
+  --raio-3: 12px;
+  --raio-4: 16px;
+  --texto-xs: 12px;
+  --linha-xs: 16px;
+  --texto-sm: 13px;
+  --linha-sm: 18px;
+  --texto-base: 14px;
+  --linha-base: 20px;
+  --texto-md: 16px;
+  --linha-md: 24px;
+  --texto-lg: 20px;
+  --linha-lg: 28px;
+  --texto-xl: 24px;
+  --linha-xl: 32px;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+  --fonte: Geist, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

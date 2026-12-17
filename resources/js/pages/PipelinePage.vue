@@ -1,15 +1,15 @@
 ﻿<template>
     <div class="p-4 sm:p-6 lg:p-8 h-full flex flex-col">
         <!-- Header -->
-        <div class="flex items-center justify-between mb-6 flex-shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6 flex-shrink-0">
             <div>
                 <h1 class="page-hero-title text-2xl flex items-center gap-3">
-                    <KanbanSquare class="w-6 h-6 text-violet-400" />
+                    <KanbanSquare class="w-6 h-6" style="color: var(--cor-texto-3)" />
                     Pipeline
                 </h1>
                 <p class="text-gray-400 mt-1">Arraste os cards para mover entre etapas.</p>
             </div>
-            <button v-if="auth.can('leads', 'create')" @click="openModal()" class="btn-primary flex items-center gap-2">
+            <button v-if="auth.can('leads', 'create')" @click="openModal()" class="btn-primary flex items-center gap-2 whitespace-nowrap">
                 <Plus class="w-4 h-4" />
                 Novo Lead
             </button>
@@ -17,11 +17,27 @@
 
         <!-- Loading -->
         <div v-if="loading" class="flex-1 flex items-center justify-center">
-            <Loader2 class="w-6 h-6 text-violet-400 animate-spin" />
+            <Loader2 class="w-6 h-6 lap-acento animate-spin" />
         </div>
 
+        <!-- Destaque: quantos leads em cada etapa (contagem real das colunas) -->
+        <section v-else-if="totalLeads" class="lap-heroi lap-entra p-5 mb-4 flex-shrink-0" style="--lap-heroi-luz-x: 12%; --lap-heroi-luz-y: 100%">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-4">
+                <div>
+                    <p class="text-sm" style="color: var(--cor-texto-2)">Leads no funil</p>
+                    <p class="lap-numero">{{ totalLeads }}</p>
+                </div>
+                <ul class="lap-legenda">
+                    <li v-for="col in columns" :key="col.value" :style="{ '--lap-cor': stageColor(col.value) }">{{ col.label }} {{ pipeline[col.value]?.length ?? 0 }}</li>
+                </ul>
+            </div>
+            <div class="lap-composicao lap-composicao--bloco" role="img" :aria-label="funnelAria">
+                <span v-for="col in columnsWithLeads" :key="col.value" :style="{ '--lap-cor': stageColor(col.value), '--lap-peso': pipeline[col.value].length }"></span>
+            </div>
+        </section>
+
         <!-- Kanban Board -->
-        <div v-else class="flex gap-4 flex-1 overflow-x-auto pb-4">
+        <div v-if="!loading" class="flex gap-4 flex-1 overflow-x-auto pb-4">
             <div
                 v-for="col in columns"
                 :key="col.value"
@@ -34,18 +50,16 @@
                 <!-- Column Header -->
                 <div class="flex items-center justify-between mb-3 px-3 pt-3">
                     <div class="flex items-center gap-2">
-                        <span :class="col.dot" class="w-2 h-2 rounded-full flex-shrink-0"></span>
+                        <span class="lap-bolinha" :style="{ '--lap-cor': stageColor(col.value) }"></span>
                         <span class="text-sm font-medium text-gray-300">{{ col.label }}</span>
                     </div>
-                    <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded-full">
-                        {{ pipeline[col.value]?.length ?? 0 }}
-                    </span>
+                    <span class="lap-contador">{{ pipeline[col.value]?.length ?? 0 }}</span>
                 </div>
 
                 <!-- Drop zone indicator -->
                 <div
                     v-if="dragOver === col.value && dragging?.status !== col.value"
-                    class="mx-3 mb-2 h-1 rounded-full bg-violet-500/60"
+                    class="mx-3 mb-2 h-1 rounded-full" style="background: var(--cor-acento)"
                 ></div>
 
                 <!-- Cards -->
@@ -62,7 +76,7 @@
                     >
                         <div class="flex items-start justify-between gap-2 mb-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <div class="w-7 h-7 rounded-full bg-violet-600/20 flex items-center justify-center text-violet-400 font-semibold text-xs flex-shrink-0">
+                                <div class="w-7 h-7 rounded-full lap-avatar flex items-center justify-center font-semibold text-xs flex-shrink-0">
                                     {{ lead.nome.charAt(0).toUpperCase() }}
                                 </div>
                                 <span class="font-medium text-white text-sm truncate">{{ lead.nome }}</span>
@@ -89,7 +103,7 @@
                     <div
                         v-if="!pipeline[col.value]?.length"
                         class="border-2 border-dashed rounded-xl p-6 text-center transition-colors"
-                        :class="dragOver === col.value ? 'border-violet-500/40 bg-violet-500/5' : 'border-gray-800'"
+                        :class="dragOver === col.value ? 'lap-borda-acento' : 'border-gray-800'"
                     >
                         <p class="text-xs text-gray-600">
                             {{ dragOver === col.value ? 'Soltar aqui' : 'Nenhum lead' }}
@@ -156,7 +170,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { stageColor } from '@/utils/leadStages'
 import { useRouter } from 'vue-router'
 import { KanbanSquare, Plus, Trash2, X, Loader2 } from 'lucide-vue-next'
 import api from '@/services/api'
@@ -195,6 +210,11 @@ const fontes = [
 ]
 
 function fonteLabel(v) { return fontes.find(f => f.value === v)?.label ?? v }
+
+// Funil: só o que já está nas colunas (sem conta nova além da soma)
+const totalLeads = computed(() => columns.reduce((n, c) => n + (pipeline.value[c.value]?.length ?? 0), 0))
+const columnsWithLeads = computed(() => columns.filter(c => pipeline.value[c.value]?.length))
+const funnelAria = computed(() => columns.map(c => `${c.label}: ${pipeline.value[c.value]?.length ?? 0}`).join(', '))
 
 // ─── Drag & Drop ────────────────────────────────────────────────────────────
 

@@ -119,15 +119,10 @@ onMounted(fetchClients)
 @reference "tailwindcss";
 .card {
     @apply rounded-2xl;
-    background: rgba(14, 12, 22, 0.68);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    box-shadow:
-        inset 0 1px 0   rgba(255, 255, 255, 0.10),
-        inset 0 -1px 0  rgba(0,   0,   0,   0.25),
-        0 0 0 0.5px     rgba(255, 255, 255, 0.04),
-        0 12px 48px     rgba(0,   0,   0,   0.55);
+    position: relative;
+    background: var(--lap-cartao-fundo);
+    border: 1px solid var(--lap-cartao-borda);
+    box-shadow: var(--lap-cartao-sombra);
 }
-.input { @apply bg-gray-800/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors; }
+.input { @apply bg-gray-800/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[var(--cor-foco)] transition-colors; }
 </style>

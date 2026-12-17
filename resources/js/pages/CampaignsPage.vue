@@ -26,6 +26,22 @@
             </button>
         </div>
 
+        <!-- Destaque: o orçamento das campanhas listadas, dividido por status (a mesma conta do Dashboard) -->
+        <section v-if="!loading && budgetByStatus.length" class="lap-heroi lap-entra p-6 flex flex-col gap-5" style="--lap-heroi-luz-x: 20%; --lap-heroi-luz-y: 100%">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="text-sm" style="color: var(--cor-texto-2)">Orçamento {{ filterStatus ? 'das campanhas filtradas' : 'em campanhas' }}</p>
+                    <p class="lap-numero lap-numero-heroi">R$ {{ numberToCurrency(totalBudget) }}</p>
+                </div>
+                <ul class="lap-legenda">
+                    <li v-for="row in budgetByStatus" :key="row.status" :style="{ '--lap-cor': row.color }">{{ row.label }} R$ {{ numberToCurrency(row.value) }}</li>
+                </ul>
+            </div>
+            <div class="lap-composicao lap-composicao--bloco" role="img" :aria-label="budgetAria">
+                <span v-for="row in budgetByStatus" :key="row.status" :style="{ '--lap-cor': row.color, '--lap-peso': row.value }"></span>
+            </div>
+        </section>
+
         <!-- Loading -->
         <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <div v-for="i in 6" :key="i" class="shimmer h-52 rounded-2xl"></div>
@@ -73,8 +89,8 @@
                         </span>
                         <span v-if="period(c)" :class="period(c).tone">{{ period(c).label }}</span>
                     </div>
-                    <span v-if="period(c)?.pct != null" class="h-1 rounded-full overflow-hidden" style="background: rgba(255,255,255,0.06)">
-                        <span class="block h-full rounded-full" :style="{ width: period(c).pct + '%', background: 'var(--brand)' }"></span>
+                    <span v-if="period(c)?.pct != null" class="lap-barra-trilho w-full" :style="{ '--lap-cor': period(c).label === 'encerrada' ? 'var(--cor-texto-3)' : 'var(--lap-dado)' }" aria-hidden="true">
+                        <span class="lap-barra-cheia" :style="{ width: period(c).pct + '%' }"></span>
                     </span>
                 </div>
 
@@ -153,7 +169,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Plus, Megaphone, Pencil, Layers, Wallet, CalendarRange } from 'lucide-vue-next'
 import api from '@/services/api'
@@ -161,6 +177,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { numberToCurrency, onCurrencyInput } from '@/utils/mask'
 import { formatShort, period } from '@/utils/campaignPeriod'
+import { totalBudget as sumBudget, budgetByStatus as byStatus } from '@/utils/campaignBudget'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -180,6 +197,11 @@ const statuses = [
     { value: 'paused', label: 'Pausadas' },
     { value: 'finished', label: 'Concluídas' },
 ]
+
+// Orçamento por status das campanhas listadas (a mesma conta do Dashboard)
+const totalBudget = computed(() => sumBudget(campaigns.value))
+const budgetByStatus = computed(() => byStatus(campaigns.value))
+const budgetAria = computed(() => budgetByStatus.value.map(r => `${r.label}: R$ ${numberToCurrency(r.value)}`).join(', '))
 
 async function fetchCampaigns() {
     loading.value = true

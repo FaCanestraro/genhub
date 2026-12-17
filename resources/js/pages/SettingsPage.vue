@@ -2,15 +2,14 @@
     <div class="flex flex-col lg:flex-row h-full min-h-0">
         <!-- Sidebar (horizontal scrolling tabs on phones) -->
         <aside class="lg:w-56 flex-shrink-0 border-b lg:border-b-0 lg:border-r border-gray-800 p-3 lg:p-4">
-            <h2 class="hidden lg:block text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 mb-3">Configurações</h2>
+            <h2 class="hidden lg:block lap-rotulo px-3 mb-3">Configurações</h2>
             <nav class="flex lg:flex-col gap-1 lg:gap-0.5 overflow-x-auto -mx-1 px-1 lg:mx-0 lg:px-0" aria-label="Seções de configurações">
                 <button
                     v-for="item in sections"
                     :key="item.id"
                     @click="active = item.id"
                     class="lg:w-full flex-shrink-0 whitespace-nowrap flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors text-left"
-                    :class="active === item.id ? 'text-white' : 'text-gray-400 hover:text-white hover:bg-gray-800'"
-                    :style="active === item.id ? { backgroundColor: settingsStore.primaryColor } : {}"
+                    :class="active === item.id ? 'brand-active' : 'text-gray-400 hover:text-white hover:bg-gray-800'"
                 >
                     <component :is="item.icon" class="w-4 h-4 flex-shrink-0" />
                     {{ item.label }}
@@ -23,7 +22,7 @@
             <!-- Geral -->
             <section v-if="active === 'geral'">
                 <div class="mb-6">
-                    <h1 class="text-xl font-bold text-white">Configurações Gerais</h1>
+                    <h1 class="lap-titulo-2">Configurações Gerais</h1>
                     <p class="text-gray-400 text-sm mt-1">Personalize o comportamento do sistema.</p>
                 </div>
 
@@ -311,7 +310,7 @@
             <!-- Em desenvolvimento -->
             <section v-else>
                 <div class="mb-6">
-                    <h1 class="text-xl font-bold text-white">{{ currentSection?.label }}</h1>
+                    <h1 class="lap-titulo-2">{{ currentSection?.label }}</h1>
                 </div>
                 <div class="max-w-md">
                     <div class="card py-16 text-center">
@@ -838,17 +837,12 @@ onMounted(async () => {
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.055); }
 .card {
     @apply rounded-2xl p-6;
-    background: rgba(14, 12, 22, 0.68);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    box-shadow:
-        inset 0 1px 0   rgba(255, 255, 255, 0.10),
-        inset 0 -1px 0  rgba(0,   0,   0,   0.25),
-        0 0 0 0.5px     rgba(255, 255, 255, 0.04),
-        0 12px 48px     rgba(0,   0,   0,   0.55);
+    position: relative;
+    background: var(--lap-cartao-fundo);
+    border: 1px solid var(--lap-cartao-borda);
+    box-shadow: var(--lap-cartao-sombra);
 }
-.section-title { @apply text-sm font-semibold text-gray-300 uppercase tracking-wide; }
+.section-title { @apply text-sm font-medium text-gray-300; }
 
 .avatar {
     width: 2.25rem;
@@ -943,7 +937,7 @@ onMounted(async () => {
 }
 .role-option.active .role-radio {
     border-color: var(--brand);
-    box-shadow: inset 0 0 0 3px #0c0a16, inset 0 0 0 8px var(--brand);
+    box-shadow: inset 0 0 0 3px var(--cor-superficie), inset 0 0 0 8px var(--brand);
 }
 .fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }

@@ -1,11 +1,11 @@
 ﻿<template>
-    <div class="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto">
-        <h1 class="page-hero-title text-2xl mb-1">Meu Usuário</h1>
+    <div class="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto w-full">
+        <h1 class="page-hero-title text-2xl mb-2">Meu Usuário</h1>
         <p class="text-gray-400 mb-8">Gerencie seus dados e informações da empresa</p>
 
         <form @submit.prevent="save" class="space-y-6">
             <div class="glass-panel rounded-2xl p-6 space-y-4">
-                <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide">Dados pessoais</h2>
+                <h2 class="text-base font-medium text-gray-100">Dados pessoais</h2>
 
                 <div>
                     <label class="block text-sm text-gray-400 mb-1">Nome *</label>
@@ -46,7 +46,7 @@
         </form>
 
         <div class="glass-panel rounded-2xl p-6 space-y-4 mt-6">
-            <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide">Alterar Senha</h2>
+            <h2 class="text-base font-medium text-gray-100">Alterar senha</h2>
 
             <form @submit.prevent="changePassword" class="space-y-4">
                 <div>

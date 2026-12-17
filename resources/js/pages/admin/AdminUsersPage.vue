@@ -27,8 +27,8 @@
                 <div class="min-w-0">
                     <p class="text-sm text-white truncate flex items-center gap-1.5">
                         {{ u.name }}
-                        <span v-if="u.id === auth.user?.id" class="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-700 text-gray-400">Você</span>
-                        <span v-if="u.is_client" class="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300">Também é cliente</span>
+                        <span v-if="u.id === auth.user?.id" class="lap-selo">Você</span>
+                        <span v-if="u.is_client" class="lap-selo">Também é cliente</span>
                     </p>
                     <p class="text-xs text-gray-500 truncate">{{ u.email }} · desde {{ formatDate(u.created_at) }}</p>
                 </div>
@@ -203,17 +203,12 @@ onMounted(fetchAdmins)
 @reference "tailwindcss";
 .card {
     @apply rounded-2xl;
-    background: rgba(14, 12, 22, 0.68);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    box-shadow:
-        inset 0 1px 0   rgba(255, 255, 255, 0.10),
-        inset 0 -1px 0  rgba(0,   0,   0,   0.25),
-        0 0 0 0.5px     rgba(255, 255, 255, 0.04),
-        0 12px 48px     rgba(0,   0,   0,   0.55);
+    position: relative;
+    background: var(--lap-cartao-fundo);
+    border: 1px solid var(--lap-cartao-borda);
+    box-shadow: var(--lap-cartao-sombra);
 }
-.input       { @apply w-full bg-gray-800/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors; }
+.input       { @apply w-full bg-gray-800/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[var(--cor-foco)] transition-colors; }
 .btn-primary { @apply disabled:opacity-50 text-white font-medium px-4 py-2 rounded-lg transition-colors text-sm; background: var(--brand, #7c3aed); }
 .btn-ghost   { @apply text-gray-400 hover:text-white font-medium px-4 py-2 rounded-lg transition-colors text-sm; background: transparent; }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.055); }

@@ -1,5 +1,5 @@
 <template>
-    <div class="flex h-screen text-gray-100" style="background: var(--bg-base)">
+    <div class="lap-app flex h-screen text-gray-100">
 
         <!-- Sidebar -->
         <aside class="app-drawer w-60 flex-shrink-0 glass-panel border-r flex flex-col relative z-10" :class="{ open: menuOpen }" style="border-color: var(--border-subtle)" aria-label="Menu principal">
@@ -29,7 +29,7 @@
             <!-- Footer: voltar ao sistema + logout -->
             <div class="px-3 pb-4" style="border-top: 1px solid var(--border-subtle)">
                 <div class="flex items-center gap-2 px-3 pt-3 pb-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" style="box-shadow: 0 0 5px #34d399"></span>
+                    <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: var(--cor-sucesso)"></span>
                     <span class="tech-label">Admin: {{ auth.user?.name }}</span>
                 </div>
                 <RouterLink v-if="auth.isClient" to="/dashboard" class="nav-item">
@@ -49,7 +49,7 @@
         <!-- Main -->
         <div class="flex-1 flex flex-col min-w-0 relative z-10">
             <!-- Mobile top bar -->
-            <header class="lg:hidden flex items-center gap-3 h-14 px-3 flex-shrink-0" style="border-bottom: 1px solid var(--border-subtle); background: rgba(7, 6, 13, 0.85); backdrop-filter: blur(12px)">
+            <header class="lg:hidden flex items-center gap-3 h-14 px-3 flex-shrink-0" style="border-bottom: 1px solid var(--border-subtle); background: color-mix(in oklch, var(--cor-fundo) 88%, transparent); backdrop-filter: blur(12px)">
                 <button type="button" @click="menuOpen = true" class="icon-btn" aria-label="Abrir menu" :aria-expanded="menuOpen"><Menu class="w-5 h-5" /></button>
                 <img src="/creatiq-logo.png" alt="CREATIQ" class="h-7 w-auto" />
                 <span class="tech-label ml-auto">Admin</span>
@@ -64,6 +64,7 @@
 
 <script setup>
 import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { useLapArea } from '@/utils/lapArea'
 import { useRouter, useRoute, RouterLink, RouterView } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import PendingInvitations from '@/components/PendingInvitations.vue'
@@ -85,6 +86,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
 const onKey = (e) => { if (e.key === 'Escape') menuOpen.value = false }
 onMounted(() => window.addEventListener('keydown', onKey))
 onUnmounted(() => window.removeEventListener('keydown', onKey))
+useLapArea()
 
 const isActive = (path) => route.path === path || route.path.startsWith(path + '/')
 

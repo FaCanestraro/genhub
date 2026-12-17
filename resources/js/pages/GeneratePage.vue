@@ -52,7 +52,7 @@
             <header class="flex items-center gap-3 px-6 py-4 flex-shrink-0" style="border-bottom: 1px solid var(--border-subtle)">
                 <span class="panel-icon"><Sparkles class="w-4 h-4" /></span>
                 <div class="min-w-0">
-                    <h1 class="page-hero-title text-base leading-tight">Motor de Criação</h1>
+                    <h1 class="page-hero-title lap-titulo-coluna">Motor de Criação</h1>
                     <p class="text-xs truncate" style="color: var(--text-muted)">{{ currentSession?.count ? currentSession.title : 'Imagens, vídeos, carrosséis e legendas com IA' }}</p>
                 </div>
                 <button type="button" @click="newChat" class="md:hidden icon-btn ml-auto" aria-label="Nova criação"><Plus class="w-4 h-4" /></button>
@@ -64,7 +64,11 @@
                 <!-- Boas-vindas -->
                 <div v-if="!currentGenerations.length" class="min-h-full flex flex-col items-center justify-center gap-8 px-6 py-10">
                     <div class="flex flex-col items-center text-center gap-3">
-                        <span class="panel-icon !w-14 !h-14 !rounded-2xl"><Sparkles class="w-6 h-6" /></span>
+                        <span class="lap-vazio-arte" aria-hidden="true">
+                            <span class="lap-vazio-chao"></span>
+                            <span class="lap-vazio-placa lap-vazio-placa--tras"></span>
+                            <span class="lap-vazio-placa"><Sparkles /></span>
+                        </span>
                         <h2 class="page-hero-title text-2xl">O que vamos criar hoje?</h2>
                         <p class="text-sm max-w-md" style="color: var(--text-secondary)">Descreva a peça abaixo ou comece por uma ideia. Você pode escolher o formato, a plataforma e os produtos antes de gerar.</p>
                     </div>
@@ -671,8 +675,9 @@ onUnmounted(() => clearInterval(clock))
 }
 .session:hover { background: rgba(255, 255, 255, 0.04); }
 .session.active {
-    background: color-mix(in srgb, var(--brand) 12%, transparent);
-    border-color: color-mix(in srgb, var(--brand) 30%, transparent);
+    background: var(--lap-elevado);
+    border-color: transparent;
+    box-shadow: var(--lap-elevado-sombra);
 }
 .session-actions {
     display: flex;
@@ -739,7 +744,7 @@ onUnmounted(() => clearInterval(clock))
 
 .composer {
     border-radius: 20px;
-    background: rgba(12, 10, 22, 0.9);
+    background: var(--cor-superficie);
     border: 1px solid var(--border-soft);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
     transition: border-color 0.15s, box-shadow 0.15s;

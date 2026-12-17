@@ -145,8 +145,8 @@
                     <!-- Info abaixo da thumbnail -->
                     <div class="p-3">
                         <div class="flex items-center justify-between gap-1 mb-1">
-                            <span class="text-xs px-1.5 py-0.5 rounded-full bg-gray-800 text-gray-400 capitalize">{{ typeLabel(gen.type) }}</span>
-                            <span class="text-xs text-gray-600">{{ formatDate(gen.created_at) }}</span>
+                            <span class="flex items-center gap-2 text-xs" style="color: var(--cor-texto-2)"><span class="lap-bolinha" :style="{ '--lap-cor': typeColor(gen.type) }"></span>{{ typeLabel(gen.type) }}</span>
+                            <span class="lap-rotulo">{{ formatDate(gen.created_at) }}</span>
                         </div>
 
                         <p v-if="gen.session_title" class="text-xs font-medium text-gray-200 truncate">
@@ -256,6 +256,7 @@ import { History, Sparkles, Film, Image, FileText, Layers, Trash2, Download, Loa
 import api from '@/services/api'
 import { downloadAsset } from '@/utils/download'
 import StatusBadge from '@/components/StatusBadge.vue'
+import { typeColor } from '@/utils/generationTypes'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
