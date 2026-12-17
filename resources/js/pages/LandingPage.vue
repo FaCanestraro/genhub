@@ -1,303 +1,398 @@
 <template>
-    <div ref="root" class="landing grid-bg min-h-screen">
+    <div class="glam landing-page">
+        <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
 
-        <!-- Header -->
-        <header class="sticky top-0 z-20 border-b border-line bg-[rgba(7,6,13,.86)] backdrop-blur-md">
-            <div class="max-w-[1200px] mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-                <a href="#topo"><img src="/creatiq-logo.png" alt="CREATIQ" class="h-10 w-auto" /></a>
-                <nav class="flex flex-wrap items-center gap-2 mono text-[13px] tracking-[.04em]">
-                    <a v-for="l in navLinks" :key="l.href" :href="l.href" class="px-3 py-3 text-muted hover:text-white transition-colors">{{ l.label }}</a>
-                    <RouterLink to="/login" class="btn-accent ml-2 min-h-11 px-5 text-[15px]">
-                        Entrar <ArrowRight class="w-4 h-4" />
-                    </RouterLink>
+        <!-- Cabeçalho -->
+        <header class="site-header">
+            <div class="header-inner">
+                <a href="#topo" class="brand-link" aria-label="Creatiq — voltar ao início">
+                    <img src="/creatiq-logo.png" alt="Creatiq AI Engine" class="brand-logo" />
+                </a>
+
+                <nav class="desktop-nav" aria-label="Navegação principal">
+                    <a v-for="item in navigation" :key="item.href" :href="item.href" class="nav-link">{{ item.label }}</a>
                 </nav>
+
+                <div class="header-actions">
+                    <RouterLink to="/login" class="login-link">Entrar <ArrowUpRight aria-hidden="true" /></RouterLink>
+                    <a :href="callsToAction.primary.href" class="button button-primary button-compact">
+                        <span>Conhecer</span> <ArrowRight aria-hidden="true" />
+                    </a>
+                </div>
+
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    :aria-expanded="menuOpen"
+                    aria-controls="mobile-navigation"
+                    :aria-label="menuOpen ? 'Fechar menu' : 'Abrir menu'"
+                    @click="menuOpen = !menuOpen"
+                >
+                    <X v-if="menuOpen" aria-hidden="true" />
+                    <Menu v-else aria-hidden="true" />
+                </button>
             </div>
+
+            <nav v-if="menuOpen" id="mobile-navigation" class="mobile-nav" aria-label="Navegação para celular">
+                <a v-for="item in navigation" :key="item.href" :href="item.href" @click="menuOpen = false">
+                    {{ item.label }} <ArrowRight aria-hidden="true" />
+                </a>
+                <RouterLink to="/login" @click="menuOpen = false">
+                    Acessar plataforma <ArrowUpRight aria-hidden="true" />
+                </RouterLink>
+            </nav>
         </header>
 
-        <!-- Hero -->
-        <section id="topo" class="max-w-[1200px] mx-auto px-6 pt-24 pb-22 flex flex-wrap items-center gap-14">
-            <div class="flex-[1_1_480px] min-w-0 flex flex-col gap-7">
-                <div class="self-start inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-line-strong bg-panel mono text-xs tracking-[.12em] text-soft">
-                    <span class="w-2 h-2 rounded-full bg-[#C6F432] shadow-[0_0_10px_#C6F432]"></span>
-                    AI ENGINE · ONLINE
-                </div>
-                <h1 class="m-0 text-[clamp(2.6rem,5.4vw,4.4rem)] leading-[1.02] font-bold tracking-[-.035em]">
-                    Ofertas, encartes e posts da sua rede, <span class="text-accent-soft">criados com IA.</span>
-                </h1>
-                <p class="m-0 max-w-[520px] text-[19px] leading-relaxed text-muted">
-                    O CREATIQ transforma o catálogo do seu supermercado em criativos prontos: imagens, vídeos, carrosséis e legendas a partir de modelos prontos. Organize por campanha, aprove com o time e mantenha a identidade de cada loja.
-                </p>
-                <div class="flex flex-wrap gap-3">
-                    <RouterLink to="/login" class="btn-accent min-h-13 px-6.5 text-base">
-                        Acessar plataforma <ArrowRight class="w-[18px] h-[18px]" />
-                    </RouterLink>
-                    <a href="#fluxo" class="btn-ghost min-h-13 px-5.5 text-base">Ver como funciona</a>
-                </div>
-                <div class="flex flex-wrap gap-6 pt-2 mono text-xs tracking-[.1em] text-dim">
-                    <span>IMAGEM · VÍDEO · CARROSSEL · LEGENDA</span>
-                    <span>→ INSTAGRAM · FACEBOOK · TIKTOK</span>
-                </div>
-            </div>
-
-            <!-- Console mockup -->
-            <div class="tilt flex-[1_1_460px] min-w-0 rounded-2xl border border-line-strong bg-panel shadow-[0_30px_80px_rgba(0,0,0,.55),0_0_0_1px_rgba(138,58,185,.12)]" aria-hidden="true">
-                <div class="flex items-center justify-between px-4 py-3 rounded-t-2xl border-b border-line mono text-xs text-dim">
-                    <div class="flex gap-1.5">
-                        <span v-for="i in 3" :key="i" class="w-2.5 h-2.5 rounded-full bg-[#2E2843]"></span>
-                    </div>
-                    <span>creatiq://generate</span>
-                    <span class="text-[#C6F432]">● live</span>
-                </div>
-                <div class="p-5 flex flex-col gap-4 preserve">
-                    <div class="px-4 py-3.5 rounded-[10px] border border-line-strong bg-base mono text-[13px] leading-relaxed">
-                        <span class="text-accent-soft">&gt; prompt:</span>
-                        oferta de uva roxa da semana, preço em destaque, clima de feira<span class="caret"></span>
-                    </div>
-                    <div class="flex flex-wrap gap-2 mono text-[11px] tracking-[.06em]">
-                        <span v-for="c in consoleChips" :key="c" class="px-2.5 py-1.5 rounded-md border border-line-strong text-soft">{{ c }}</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5 mono text-[11px] text-muted preserve">
-                        <div class="tile photo" style="--z: 70px"><img src="/showcase/landing-2.jpg" alt="" decoding="async" /></div>
-                        <div style="--z: 110px" class="tile photo justify-end !border-[var(--accent)]">
-                            <img src="/showcase/landing-1.jpg" alt="" decoding="async" />
-                            <span class="relative px-1.5 py-0.5 rounded bg-[var(--accent)] text-white">✓ aprovado</span>
+        <main id="conteudo">
+            <!-- Topo -->
+            <section id="topo" class="hero-section">
+                <div class="aurora aurora-one" aria-hidden="true"></div>
+                <div class="aurora aurora-two" aria-hidden="true"></div>
+                <div class="hero-grid glam-container">
+                    <div class="hero-copy">
+                        <div class="eyebrow hero-enter hero-delay-one">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            CREATIQ · AI ENGINE
                         </div>
-                        <div class="tile photo" style="--z: 40px"><img src="/showcase/landing-3.jpg" alt="" decoding="async" /></div>
-                        <div style="--z: 20px" class="tile !flex-col !items-center !justify-center gap-2.5 !border-dashed !border-[#3A3352] !bg-[#0B0914]">
-                            <Loader2 class="w-[22px] h-[22px] text-accent-soft animate-spin" />
-                            gerando…
+
+                        <h1 class="hero-title hero-enter hero-delay-two">
+                            Ofertas que
+                            <span class="title-gradient">roubam a cena.</span>
+                        </h1>
+
+                        <p class="hero-description hero-enter hero-delay-three">
+                            Transforme o catálogo do seu supermercado em imagens, vídeos, carrosséis e legendas
+                            que encantam — tudo com a identidade de cada loja.
+                        </p>
+
+                        <div class="hero-actions hero-enter hero-delay-four">
+                            <a :href="callsToAction.primary.href" class="button button-primary">
+                                <span>{{ callsToAction.primary.label }}</span>
+                                <ArrowRight aria-hidden="true" />
+                            </a>
+                            <a :href="callsToAction.secondary.href" class="button button-ghost">
+                                <span class="play-icon" aria-hidden="true"><Play /></span>
+                                {{ callsToAction.secondary.label }}
+                            </a>
+                        </div>
+
+                        <div class="hero-formats hero-enter hero-delay-five" aria-label="Formatos disponíveis">
+                            <span v-for="format in formats.slice(0, 4)" :key="format">{{ format }}</span>
                         </div>
                     </div>
-                    <div class="flex flex-col gap-2">
-                        <div class="flex justify-between mono text-[11px] tracking-[.06em] text-muted">
-                            <span>RENDERIZANDO 3/4</span><span>75%</span>
+
+                    <div class="hero-visual hero-enter hero-delay-three" aria-label="Exemplo de criativo no Creatiq">
+                        <div class="orbit orbit-outer" aria-hidden="true"></div>
+                        <div class="orbit orbit-inner" aria-hidden="true"></div>
+                        <Sparkles class="visual-sparkle sparkle-one" aria-hidden="true" />
+                        <Sparkles class="visual-sparkle sparkle-two" aria-hidden="true" />
+
+                        <div class="creation-window">
+                            <div class="window-topbar">
+                                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                                <span>OFERTAS DA SEMANA</span>
+                                <span class="live-label"><span class="status-dot"></span> IA ONLINE</span>
+                            </div>
+
+                            <div class="prompt-bar">
+                                <WandSparkles aria-hidden="true" />
+                                <span>Criar oferta com preço em destaque</span>
+                                <span class="prompt-cursor" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="hero-creative">
+                                <img :src="images.grapes" alt="Uvas roxas em uma composição sofisticada para uma oferta" width="1152" height="1440" fetchpriority="high" class="hero-product-image" />
+                                <div class="creative-shade" aria-hidden="true"></div>
+                                <div class="creative-brand">MINHA LOJA <span>·</span> OFERTAS</div>
+                                <div class="creative-content">
+                                    <span class="creative-kicker">FRESCOR QUE ENCANTA</span>
+                                    <strong>Uva roxa</strong>
+                                    <span class="creative-weight">Bandeja · 500g</span>
+                                    <div class="creative-price"><small>R$</small> 6,90</div>
+                                </div>
+                                <div class="creative-approved"><Check aria-hidden="true" /> Aprovado</div>
+                            </div>
+
+                            <div class="window-footer">
+                                <span><Layers3 aria-hidden="true" /> 4 variações</span>
+                                <span>Campanha salva <Check aria-hidden="true" /></span>
+                            </div>
                         </div>
-                        <div class="h-1 rounded bg-[#221E33] overflow-hidden">
-                            <div class="w-3/4 h-full bg-[var(--accent)]"></div>
+
+                        <div class="floating-card floating-variations">
+                            <span class="floating-icon"><Sparkles aria-hidden="true" /></span>
+                            <span><strong>4 variações</strong><small>criadas em um clique</small></span>
+                        </div>
+
+                        <a href="#experiencia" class="floating-card floating-next">
+                            <span>Explore os formatos</span>
+                            <ArrowDown aria-hidden="true" />
+                        </a>
+                    </div>
+                </div>
+
+                <div class="format-marquee" aria-hidden="true">
+                    <div class="marquee-track">
+                        <span v-for="(format, i) in [...formats, ...formats, ...formats]" :key="`${format}-${i}`">{{ format }}<Sparkles /></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Experiência: um produto, vários formatos -->
+            <section id="experiencia" class="section showcase-section">
+                <div class="glam-container">
+                    <div class="section-heading reveal">
+                        <span class="section-kicker"><Sparkles aria-hidden="true" /> CRIE SEM COMEÇAR DO ZERO</span>
+                        <h2>Um produto.<br /><span class="text-gradient">Tantas possibilidades.</span></h2>
+                        <p>Explore como uma mesma ideia se transforma em diferentes peças para a sua rede.</p>
+                    </div>
+
+                    <div class="format-switcher reveal" aria-label="Explore os formatos de criação">
+                        <button
+                            v-for="item in showcaseItems"
+                            :key="item.id"
+                            type="button"
+                            class="format-button"
+                            :class="{ active: item.id === activeItem.id }"
+                            :aria-pressed="item.id === activeItem.id"
+                            @click="activeId = item.id"
+                        >
+                            <component :is="item.icon" aria-hidden="true" /> {{ item.label }}
+                        </button>
+                    </div>
+
+                    <div class="showcase-panel" role="region" aria-label="Demonstração do formato selecionado" aria-live="polite">
+                        <div :key="`copy-${activeItem.id}`" class="showcase-copy">
+                            <span class="showcase-eyebrow">{{ activeItem.eyebrow }}</span>
+                            <h3>{{ activeItem.title }}</h3>
+                            <p>{{ activeItem.description }}</p>
+                            <div class="showcase-meta">
+                                <span>{{ activeItem.accent }}</span><span>{{ activeItem.price }}</span>
+                            </div>
+                            <div class="showcase-status"><Check aria-hidden="true" /> {{ activeItem.status }}</div>
+                        </div>
+
+                        <div :key="`visual-${activeItem.id}`" class="showcase-visual">
+                            <div class="visual-glow" aria-hidden="true"></div>
+
+                            <!-- Vídeo -->
+                            <div v-if="activeItem.id === 'video'" class="demo-video-shell">
+                                <div class="demo-video-card">
+                                    <img :src="images.produce" alt="Exemplo de vídeo com frutas e legumes frescos" width="1024" height="1024" loading="lazy" />
+                                    <div class="demo-offer-overlay"></div>
+                                    <span class="demo-store">MINHA LOJA · REELS</span>
+                                    <span class="video-play" aria-hidden="true"><Play /></span>
+                                    <div class="demo-video-copy"><span>Frescor em</span><strong>cada escolha.</strong></div>
+                                    <div class="video-timeline"><span></span><small>00:15</small></div>
+                                </div>
+                                <span class="video-format-label">9:16 · PRONTO PARA PUBLICAR</span>
+                            </div>
+
+                            <!-- Carrossel -->
+                            <div v-else-if="activeItem.id === 'carrossel'" class="demo-carousel-shell">
+                                <div class="demo-carousel-main">
+                                    <img :src="images.artisan" alt="Exemplo de carrossel com pão artesanal, queijo e tomates" width="1472" height="1104" loading="lazy" />
+                                    <div class="demo-offer-overlay"></div>
+                                    <span class="demo-store">MINHA LOJA · SELEÇÃO</span>
+                                    <div class="demo-carousel-copy"><small>SABORES DA SEMANA</small><strong>Uma mesa cheia<br />de possibilidades.</strong></div>
+                                </div>
+                                <div class="carousel-pagination"><span>01 / 03</span><div><i></i><i></i><i></i></div></div>
+                                <div class="carousel-next-card">
+                                    <img :src="images.produce" alt="" width="1024" height="1024" loading="lazy" />
+                                    <span>Próximo slide <ArrowRight aria-hidden="true" /></span>
+                                </div>
+                            </div>
+
+                            <!-- Legenda -->
+                            <div v-else-if="activeItem.id === 'legenda'" class="caption-composer">
+                                <div class="composer-header">
+                                    <div class="composer-product">
+                                        <img :src="images.grapes" alt="" width="1152" height="1440" loading="lazy" />
+                                        <span><strong>Oferta de uva roxa</strong><small>Imagem + legenda</small></span>
+                                    </div>
+                                    <span class="composer-status"><Sparkles aria-hidden="true" /> Criado com IA</span>
+                                </div>
+                                <div class="caption-text">
+                                    <p>A semana fica mais saborosa com um frescor que todo mundo ama. 💜</p>
+                                    <p>Passe na loja e aproveite nossa oferta de uva roxa. Mas corra: é por tempo limitado!</p>
+                                    <span>#OfertaDaSemana #Supermercado #Frescor #Creatiq</span>
+                                </div>
+                                <div class="composer-tags"><Hash aria-hidden="true" /> Hashtags conectadas à campanha <Check aria-hidden="true" /></div>
+                                <div class="composer-footer">
+                                    <span><Heart aria-hidden="true" /><MessageCircle aria-hidden="true" /><Send aria-hidden="true" /></span>
+                                    <small>Pronta para revisar</small>
+                                </div>
+                            </div>
+
+                            <!-- Imagem -->
+                            <div v-else class="demo-offer-card">
+                                <img :src="images.grapes" alt="Exemplo de imagem de oferta com uvas roxas" width="1152" height="1440" loading="lazy" />
+                                <div class="demo-offer-overlay"></div>
+                                <span class="demo-store">MINHA LOJA</span>
+                                <div class="demo-offer-copy">
+                                    <span>OFERTA DA SEMANA</span>
+                                    <strong>Uva roxa</strong>
+                                    <small>Bandeja · 500g</small>
+                                    <div><small>R$</small> 6,90</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="flex flex-wrap justify-between items-center gap-3 pt-1">
-                        <span class="mono text-[11px] text-dim">campanha: Ofertas da semana</span>
-                        <span class="inline-flex items-center min-h-9 px-3.5 rounded-lg border border-line-strong text-[13px] font-semibold">Vincular à campanha →</span>
+                </div>
+            </section>
+
+            <!-- Recursos -->
+            <section id="recursos" class="section features-section">
+                <div class="glam-container">
+                    <div class="section-heading section-heading-left reveal">
+                        <span class="section-kicker"><Sparkles aria-hidden="true" /> TODO O CICLO CRIATIVO</span>
+                        <h2>Menos operação.<br /><span class="text-gradient">Mais criação.</span></h2>
+                        <p>Da organização do catálogo à aprovação do time, tudo conversa dentro da mesma plataforma.</p>
+                    </div>
+
+                    <div class="features-grid">
+                        <article v-for="(feature, index) in features" :key="feature.title" class="feature-card reveal">
+                            <div class="feature-card-copy">
+                                <span class="feature-icon"><component :is="feature.icon" aria-hidden="true" /></span>
+                                <span class="feature-number">0{{ index + 1 }}</span>
+                                <h3>{{ feature.title }}</h3>
+                                <p>{{ feature.description }}</p>
+                            </div>
+
+                            <div v-if="index === 0" class="catalog-preview" aria-hidden="true">
+                                <img :src="images.produce" alt="" width="1024" height="1024" loading="lazy" />
+                                <div class="catalog-overlay"></div>
+                                <span class="catalog-label">CATÁLOGO CONECTADO</span>
+                                <div class="catalog-product"><span>Seleção de frescos</span><Check /></div>
+                                <div class="catalog-chip chip-one">Imagem</div>
+                                <div class="catalog-chip chip-two">Vídeo</div>
+                                <div class="catalog-chip chip-three">Carrossel</div>
+                            </div>
+
+                            <div v-if="index === 4" class="approval-flow" aria-label="Fluxo de aprovação">
+                                <span><i><Check /></i>Criativo gerado</span>
+                                <span><i><Check /></i>Revisão do time</span>
+                                <span><i><Check /></i>Pronto para publicar</span>
+                            </div>
+                        </article>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Spec strip -->
-        <div class="border-y border-line bg-[#0B0914]">
-            <div class="max-w-[1200px] mx-auto px-6 py-5.5 flex flex-wrap justify-between gap-x-8 gap-y-4 mono text-xs tracking-[.14em] text-muted">
-                <span v-for="s in specs" :key="s"><span class="text-accent-soft">◆</span> {{ s }}</span>
-            </div>
-        </div>
-
-        <!-- Pipeline -->
-        <section id="fluxo" class="max-w-[1200px] mx-auto px-6 pt-28 pb-10 flex flex-col gap-12">
-            <div class="flex flex-wrap items-center justify-between gap-10">
-                <div class="flex flex-col gap-3.5 max-w-[640px]">
-                    <span class="eyebrow">// PIPELINE</span>
-                    <h2 class="section-title">Do prompt ao post em quatro etapas.</h2>
-                </div>
-                <!-- Embalagem 3D: gira sozinha, cada face é um formato do mesmo produto -->
-                <ProductBox class="mx-auto sm:mx-0 sm:mr-10" />
-            </div>
-            <div class="reveal flex flex-wrap gap-px bg-[#221E33] border border-line rounded-[14px] overflow-hidden">
-                <div v-for="(step, i) in steps" :key="step.title" class="flex-[1_1_240px] min-w-0 bg-base px-7 py-8 flex flex-col gap-3.5">
-                    <span class="mono text-[13px]" :class="i === steps.length - 1 ? 'text-accent-soft' : 'text-dim'">0{{ i + 1 }} ─────</span>
-                    <h3 class="m-0 text-[22px] font-semibold flex items-center gap-2.5">
-                        {{ step.title }}
-                        <span v-if="step.soon" class="mono text-[10px] tracking-[.1em] px-2 py-0.5 rounded-full border border-line-strong text-soft">EM BREVE</span>
-                    </h3>
-                    <p class="m-0 text-[15px] leading-relaxed text-muted">{{ step.text }}</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Modules -->
-        <section id="modulos" class="max-w-[1200px] mx-auto px-6 pt-24 pb-10 flex flex-col gap-12">
-            <div class="flex flex-wrap items-end justify-between gap-6">
-                <div class="flex flex-col gap-3.5 max-w-[640px]">
-                    <span class="eyebrow">// MÓDULOS</span>
-                    <h2 class="section-title">Uma plataforma. Todo o ciclo criativo.</h2>
-                </div>
-                <p class="m-0 max-w-[380px] text-base leading-relaxed text-muted">Cada módulo conversa com os outros: o lead que chega vira tarefa, a campanha vira post.</p>
-            </div>
-            <div class="flex flex-wrap gap-4">
-                <div v-for="m in modules" :key="m.title" class="reveal flex-[1_1_340px] min-w-0 rounded-[14px] border border-line bg-panel p-7 flex flex-col gap-3.5">
-                    <div class="w-11 h-11 rounded-[10px] border border-line-strong flex items-center justify-center text-accent-soft">
-                        <component :is="m.icon" class="w-[22px] h-[22px]" :stroke-width="1.8" />
+            <!-- Como funciona -->
+            <section id="como-funciona" class="section workflow-section">
+                <div class="workflow-orb" aria-hidden="true"></div>
+                <div class="glam-container">
+                    <div class="workflow-heading reveal">
+                        <div>
+                            <span class="section-kicker"><Sparkles aria-hidden="true" /> SIMPLICIDADE EM CADA ETAPA</span>
+                            <h2>Do produto ao post.<br /><span class="text-gradient">Sem complicação.</span></h2>
+                        </div>
+                        <p>Um fluxo claro para sua equipe criar, revisar e organizar cada campanha.</p>
                     </div>
-                    <h3 class="m-0 text-xl font-semibold">{{ m.title }}</h3>
-                    <p class="m-0 text-[15px] leading-relaxed text-muted">{{ m.text }}</p>
-                </div>
-            </div>
-        </section>
 
-        <!-- CTA -->
-        <section id="contato" class="max-w-[1200px] mx-auto px-6 pt-24 pb-28">
-            <div class="grid-bg rounded-[20px] border border-line-strong bg-panel px-10 py-18 flex flex-col items-center text-center gap-6">
-                <span class="eyebrow">$ creatiq --start</span>
-                <h2 class="m-0 max-w-[720px] text-[clamp(2.2rem,4.4vw,3.6rem)] leading-[1.05] tracking-[-.035em] font-bold">Seu próximo criativo está a um prompt de distância.</h2>
-                <div class="flex flex-wrap justify-center gap-3 pt-2">
-                    <RouterLink to="/login" class="btn-accent min-h-13 px-7 text-base">Entrar na plataforma</RouterLink>
-                    <!-- ponytail: e-mail de contato fixo; troque pelo endereço real -->
-                    <a href="mailto:contato@creatiq.com.br" class="btn-ghost min-h-13 px-5.5 text-base">Falar com a gente</a>
-                </div>
-            </div>
-        </section>
+                    <div class="steps-grid">
+                        <article v-for="(step, index) in steps" :key="step.number" class="step-card reveal">
+                            <div class="step-topline">
+                                <span>{{ step.number }}</span>
+                                <component :is="step.icon" aria-hidden="true" />
+                            </div>
+                            <h3>{{ step.title }}</h3>
+                            <p>{{ step.description }}</p>
+                            <ArrowRight v-if="index < steps.length - 1" class="step-arrow" aria-hidden="true" />
+                        </article>
+                    </div>
 
-        <!-- Footer -->
-        <footer class="border-t border-line">
-            <div class="max-w-[1200px] mx-auto px-6 py-7 flex flex-wrap items-center justify-between gap-4 mono text-xs tracking-[.08em] text-dim">
-                <img src="/creatiq-logo.png" alt="CREATIQ" class="h-7 w-auto" />
-                <span>© {{ new Date().getFullYear() }} CREATIQ · AI ENGINE</span>
+                    <div class="workflow-note reveal">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Publicação direta no Instagram e Facebook <strong>em breve</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dúvidas -->
+            <section id="duvidas" class="section faq-section">
+                <div class="glam-container faq-layout">
+                    <div class="faq-heading reveal">
+                        <span class="section-kicker"><Sparkles aria-hidden="true" /> DÚVIDAS FREQUENTES</span>
+                        <h2>Antes de criar,<br /><span class="text-gradient">vale saber.</span></h2>
+                        <p>O essencial para entender como o Creatiq entra na rotina da sua equipe.</p>
+                    </div>
+
+                    <div class="faq-list reveal">
+                        <article v-for="(faq, index) in faqs" :key="faq.question" class="faq-item" :class="{ open: openIndex === index }">
+                            <h3>
+                                <button
+                                    type="button"
+                                    :aria-expanded="openIndex === index"
+                                    :aria-controls="`faq-answer-${index}`"
+                                    @click="openIndex = openIndex === index ? null : index"
+                                >
+                                    <span>{{ faq.question }}</span>
+                                    <span class="faq-toggle" aria-hidden="true"><Minus v-if="openIndex === index" /><Plus v-else /></span>
+                                </button>
+                            </h3>
+                            <div :id="`faq-answer-${index}`" class="faq-answer-wrap" :hidden="openIndex !== index">
+                                <p>{{ faq.answer }}</p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Rodapé -->
+        <footer class="site-footer">
+            <div class="glam-container">
+                <div class="final-cta reveal">
+                    <div class="cta-glow" aria-hidden="true"></div>
+                    <span class="section-kicker"><Sparkles aria-hidden="true" /> SUA PRÓXIMA CAMPANHA COMEÇA AQUI</span>
+                    <h2>Faça sua rede<br /><span class="text-gradient">ser impossível de ignorar.</span></h2>
+                    <p>Conheça o Creatiq e descubra uma nova forma de criar para o seu supermercado.</p>
+                    <div class="final-actions">
+                        <a :href="callsToAction.contact.href" class="button button-primary">
+                            <span>{{ callsToAction.contact.label }}</span> <ArrowRight aria-hidden="true" />
+                        </a>
+                        <RouterLink :to="callsToAction.login.to" class="button button-ghost">
+                            {{ callsToAction.login.label }} <ArrowUpRight aria-hidden="true" />
+                        </RouterLink>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <div class="footer-brand">
+                        <img src="/creatiq-logo.png" alt="Creatiq AI Engine" class="brand-logo" />
+                        <span>IA criativa para redes de supermercados.</span>
+                    </div>
+                    <nav class="footer-nav" aria-label="Navegação do rodapé">
+                        <a v-for="item in navigation" :key="item.href" :href="item.href">{{ item.label }}</a>
+                    </nav>
+                    <a class="footer-contact" href="mailto:contato@creatiq.com.br">
+                        <Mail aria-hidden="true" /> contato@creatiq.com.br
+                    </a>
+                </div>
+                <div class="footer-legal">
+                    <span>© Creatiq. Todos os direitos reservados.</span>
+                    <span>Imagens e preços meramente ilustrativos.</span>
+                </div>
             </div>
         </footer>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ArrowRight, Loader2, Video, Megaphone, KanbanSquare, LayoutTemplate, Package, Building2 } from 'lucide-vue-next'
-import ProductBox from '@/components/ProductBox.vue'
+import {
+    ArrowDown, ArrowRight, ArrowUpRight, Check, Hash, Heart, Layers3, Mail, Menu, MessageCircle,
+    Minus, Play, Plus, Send, Sparkles, WandSparkles, X,
+} from 'lucide-vue-next'
+import { callsToAction, faqs, features, formats, images, navigation, showcaseItems, steps } from '@/utils/landingContent'
 
-// Scroll position exposed as --scroll; all 3D motion is CSS reading it.
-const root = ref(null)
-let frame = 0
-function onScroll() {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => root.value?.style.setProperty('--scroll', window.scrollY))
-}
-onMounted(() => {
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-})
-onUnmounted(() => {
-    window.removeEventListener('scroll', onScroll)
-    cancelAnimationFrame(frame)
-})
+const menuOpen = ref(false)
+const activeId = ref('imagem')
+const activeItem = computed(() => showcaseItems.find(item => item.id === activeId.value) ?? showcaseItems[0])
+const openIndex = ref(0)
 
-const navLinks = [
-    { href: '#fluxo', label: '/fluxo' },
-    { href: '#modulos', label: '/módulos' },
-    { href: '#contato', label: '/contato' },
-]
-
-const consoleChips = ['1:1', '3 VARIAÇÕES', 'MODELO: OFERTA DA SEMANA', 'PRODUTO: UVA ROXA BANDEJA']
-
-const specs = ['GALERIA DE MODELOS PRONTOS', 'MARCA PRÓPRIA POR LOJA', 'PERMISSÕES POR PERFIL', 'LOG DE AUDITORIA']
-
-const steps = [
-    { title: 'Briefing', text: 'Escolha os produtos do catálogo, a campanha e um modelo pronto da galeria.' },
-    { title: 'Geração', text: 'Imagens, vídeos, carrosséis e legendas com hashtags, em até 4 variações por vez.' },
-    { title: 'Revisão', text: 'Tudo fica no histórico e na campanha: o time compara, baixa e aprova.' },
-    { title: 'Publicação', text: 'Baixe em alta e poste nas redes. Publicação direta no Instagram e no Facebook chega em breve.', soon: true },
-]
-
-const modules = [
-    { icon: LayoutTemplate, title: 'Galeria de modelos', text: 'Modelos prontos de oferta, família e lançamento: escolha um, combine com o produto e gere.' },
-    { icon: Video, title: 'Vídeo e carrossel', text: 'Reels curtos e carrosséis de vários slides a partir do mesmo produto.' },
-    { icon: Megaphone, title: 'Campanhas e ações', text: 'Ofertas da semana, datas especiais, inauguração: cada campanha reúne peças, prazos e orçamento.' },
-    { icon: Package, title: 'Catálogo de produtos', text: 'Cadastre produtos com foto e preço uma vez e use em qualquer criativo.' },
-    { icon: KanbanSquare, title: 'Leads e pipeline', text: 'CRM integrado com funil, atividades e tarefas do time.' },
-    { icon: Building2, title: 'Rede com várias lojas', text: 'Cada loja com sua marca, cores e equipe, com permissões por perfil e log de auditoria.' },
-]
+onMounted(() => { document.title = 'Creatiq — Ofertas que roubam a cena' })
 </script>
-
-<style scoped>
-.landing {
-    --accent: #8A3AB9;
-    --accent-soft: #B98AF0;
-    background-color: #07060D;
-    color: #EDEAF5;
-    font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-}
-.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-.bg-base { background-color: #07060D; }
-.bg-panel { background-color: #0E0C17; }
-.border-line { border-color: #221E33; }
-.border-line-strong { border-color: #2E2843; }
-.text-accent-soft { color: var(--accent-soft); }
-.text-soft { color: #C9C3DA; }
-.text-muted { color: #9B95AD; }
-.text-dim { color: #6F6984; }
-
-.grid-bg {
-    background-image:
-        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
-    background-size: 48px 48px;
-}
-.stripes { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 12px); }
-
-.eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .14em; color: var(--accent-soft); }
-.section-title { margin: 0; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; }
-
-.btn-accent, .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    border-radius: 10px;
-    transition: background-color .15s, border-color .15s;
-}
-.btn-accent { background: var(--accent); color: #fff; font-weight: 600; }
-.btn-accent:hover { background: color-mix(in srgb, var(--accent) 85%, black); }
-.btn-ghost { border: 1px solid #2E2843; color: #EDEAF5; font-weight: 500; }
-.btn-ghost:hover { border-color: var(--accent-soft); }
-
-.tile {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    border: 1px solid #2E2843;
-    background-color: #151223;
-    display: flex;
-    align-items: flex-end;
-    padding: 10px;
-}
-.tile.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.caret {
-    display: inline-block;
-    width: 8px;
-    height: 15px;
-    margin-left: 2px;
-    vertical-align: -2px;
-    background: var(--accent-soft);
-    animation: blink 1s steps(1) infinite;
-}
-@keyframes blink { 50% { opacity: 0; } }
-/* ── 3D scroll ─────────────────────────────────────────────────── */
-.landing { --scroll: 0; }
-
-/* Console: starts tilted, straightens over the first 500px of scroll */
-.tilt {
-    --t: clamp(0, calc(var(--scroll) / 500), 1);
-    --r: calc(1 - var(--t));
-    transform: perspective(1400px) rotateX(calc(var(--r) * 24deg)) rotateY(calc(var(--r) * -20deg)) rotateZ(calc(var(--r) * 5deg)) scale(calc(.92 + var(--t) * .08));
-    transform-style: preserve-3d;
-    will-change: transform;
-}
-.preserve { transform-style: preserve-3d; }
-.tile { transform: translateZ(calc(var(--r, 0) * var(--z, 0px))); }
-
-
-/* Cards flip in as they enter the viewport (native scroll-driven animation; static where unsupported) */
-@supports (animation-timeline: view()) {
-    .reveal {
-        transform-origin: 50% 100%;
-        animation: flip-in linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 90%;
-    }
-}
-@keyframes flip-in {
-    from { opacity: 0; transform: perspective(900px) rotateX(40deg) translateY(50px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tilt, .tile { transform: none; }
-    .reveal, .caret { animation: none; }
-}
-</style>
